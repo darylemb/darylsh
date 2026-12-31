@@ -82,6 +82,33 @@ test.describe('audit fixes', () => {
         expect(response.status()).toBe(200);
     });
 
+    test('profile avatar is a local 400x400 JPEG', async ({ request }) => {
+        const response = await request.get('/og/avatar.jpg');
+        expect(response.status()).toBe(200);
+        expect(response.headers()['content-type']).toMatch(/image\/jpeg/);
+        const body = await response.body();
+        expect(body.byteLength).toBeGreaterThan(10_000);
+        expect(body.byteLength).toBeLessThan(60_000);
+        expect(body[0]).toBe(0xff);
+        expect(body[1]).toBe(0xd8);
+
+        let offset = 2;
+        let width = 0;
+        let height = 0;
+        while (offset < body.length - 8) {
+            if (body[offset] !== 0xff) break;
+            const marker = body[offset + 1];
+            const size = body.readUInt16BE(offset + 2);
+            if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+                height = body.readUInt16BE(offset + 5);
+                width = body.readUInt16BE(offset + 7);
+                break;
+            }
+            offset += 2 + size;
+        }
+        expect({ width, height }).toEqual({ width: 400, height: 400 });
+    });
+
     test('sitemap omits root and construction pages', async ({ request }) => {
         const index = await request.get('/sitemap-index.xml');
         expect(index.ok()).toBeTruthy();
