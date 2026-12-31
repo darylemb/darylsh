@@ -40,6 +40,26 @@ for (const lang of ['es', 'en'] as const) {
         await expect(
             page.locator('a[href="https://github.com/darylemb/infra-oci-dmxyz"]'),
         ).toBeVisible();
+
+        await expect(page.locator('.cert .row')).toHaveCount(4);
+        await expect(page.locator('.cert')).toContainText(
+            'Google Cloud: Professional Cloud DevOps Engineer',
+        );
+        await expect(page.locator('.profile .chips')).toContainText('GCP PCDOE');
+    });
+
+    test(`${lang} resume lists four certifications`, async ({ page }) => {
+        await page.goto(`/${lang}/resume`);
+        const items = page
+            .locator('.skill-box')
+            .filter({
+                hasText: lang === 'es' ? 'Certificaciones' : 'Certifications',
+            })
+            .locator('li');
+        await expect(items).toHaveCount(4);
+        await expect(items.last()).toHaveText(
+            'Google Cloud: Professional Cloud DevOps Engineer',
+        );
     });
 
     test(`${lang} public pages omit employer names`, async ({ page }) => {

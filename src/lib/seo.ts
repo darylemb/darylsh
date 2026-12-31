@@ -7,6 +7,8 @@
  * @module lib/seo
  */
 
+import { certifications } from "./experience";
+
 /** Site-wide constants — single source of truth for OG/JSON-LD identity. */
 export const SITE = {
   name: "Daryl Mendoza",
@@ -223,6 +225,17 @@ export function buildJsonLd(
     sameAs: [SITE.github, SITE.linkedin],
     knowsAbout: SITE.knowsAbout.slice(),
     description: ctx.description,
+    hasCredential: certifications.map((cert) => {
+      const credential: Record<string, unknown> = {
+        "@type": "EducationalOccupationalCredential",
+        name: cert.name,
+        credentialCategory: "certificate",
+      };
+      if (cert.date) {
+        credential.dateCreated = cert.date;
+      }
+      return credential;
+    }),
   });
 
   // WebSite — site-level

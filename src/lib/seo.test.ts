@@ -127,6 +127,22 @@ describe("buildJsonLd", () => {
     expect(person.url).toBe(SITE.siteUrl);
     expect(person.knowsAbout as string[]).toEqual(expect.arrayContaining([...SITE.knowsAbout]));
     expect(person.sameAs).toEqual(expect.arrayContaining([SITE.github, SITE.linkedin]));
+    const credentials = person.hasCredential as Array<Record<string, unknown>>;
+    expect(credentials).toHaveLength(4);
+    expect(credentials.map((item) => item.name)).toEqual(
+      expect.arrayContaining([
+        "CNCF: Certified Kubernetes Administrator",
+        "HashiCorp Certified: Terraform Associate",
+        "Google Cloud: Associate Cloud Engineer",
+        "Google Cloud: Professional Cloud DevOps Engineer",
+      ]),
+    );
+    const pcdoe = credentials.find(
+      (item) => item.name === "Google Cloud: Professional Cloud DevOps Engineer",
+    );
+    expect(pcdoe?.dateCreated).toBe("2026-12-28");
+    expect(pcdoe).not.toHaveProperty("identifier");
+    expect(pcdoe).not.toHaveProperty("url");
   });
 
   it("includes a WebSite schema with inLanguage", () => {
