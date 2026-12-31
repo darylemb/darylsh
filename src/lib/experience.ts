@@ -63,7 +63,13 @@ export function getExperience(lang: Lang): ExperienceItem[] {
     ];
 }
 
-export const certifications = [
+export interface Certification {
+    short: string;
+    name: string;
+    date?: string;
+}
+
+export const certifications: Certification[] = [
     {
         short: "CKA",
         name: "CNCF: Certified Kubernetes Administrator",
@@ -75,5 +81,10 @@ export const certifications = [
     {
         short: "GCP",
         name: "Google Cloud: Associate Cloud Engineer",
+    },
+    {
+        short: "GCP",
+        name: "Google Cloud: Professional Cloud DevOps Engineer",
+        date: "2026-12-28",
     },
 ];
