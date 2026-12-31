@@ -37,7 +37,7 @@ const { Content } = await post.render();
     tags={post.data.tags}
 >
     <main class="post-page container">
-        <a href={`/${lang}/blog`} class="back-link">
+        <a href={`/${lang}/blog/`} class="back-link">
             ← {lang === "es" ? "Volver al blog" : "Back to blog"}
         </a>
         <article class="post glass">
@@ -60,7 +60,7 @@ const { Content } = await post.render();
             {post.data.tags && post.data.tags.length > 0 && (
                 <footer class="post-tags" aria-label={lang === "es" ? "Tags del artículo" : "Article tags"}>
                     {post.data.tags.map((tag) => (
-                        <a href={`/${lang}/blog?tag=${encodeURIComponent(tag)}`} class="tag">
+                        <a href={`/${lang}/blog/?tag=${encodeURIComponent(tag)}`} class="tag">
                             #{tag}
                         </a>
                     ))}

@@ -1,0 +1,101 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('audit fixes', () => {
+    test('contact form never shows a simulated success', async ({ page }) => {
+        await page.goto('/es/contact/');
+        await page.fill('#name', 'Ada Lovelace');
+        await page.fill('#email', 'ada@example.com');
+        await page.fill('#message', 'Mensaje de prueba con longitud suficiente.');
+        await page.click('button[type="submit"]');
+        await expect(page.locator('#form-status')).toBeVisible();
+        await expect(page.locator('#form-status')).not.toContainText('Simulated');
+        await expect(page.locator('body')).not.toContainText('Simulated');
+        await expect(page.locator('#form-status')).toContainText(
+            /no está disponible|LinkedIn|GitHub|No se pudo/i,
+        );
+    });
+
+    test('project pages hide TODO and pending links', async ({ page }) => {
+        await page.goto('/es/projects/cloud-infrastructure-automation/');
+        const body = await page.locator('body').innerText();
+        expect(body).not.toMatch(/TODO/i);
+        expect(body).not.toMatch(/pendiente/i);
+        expect(body).not.toMatch(/placeholder/i);
+    });
+
+    test('resume lists four employer-free roles', async ({ page }) => {
+        await page.goto('/es/resume/');
+        await expect(page.getByRole('heading', { name: 'Jr DevOps Engineer' })).toBeVisible();
+        await expect(
+            page.getByRole('heading', {
+                name: 'Backend Developer / Middleware Engineer',
+            }),
+        ).toBeVisible();
+        const body = await page.locator('body').innerText();
+        expect(body).not.toMatch(/Grid Dynamics|Globant|Grupo Salinas|IPCom/);
+    });
+
+    test('Spanish UI labels are translated', async ({ page }) => {
+        await page.goto('/es/');
+        await expect(page.getByRole('link', { name: 'Currículum' })).toBeVisible();
+        await expect(page.getByRole('button', { name: /Cambiar a modo/i })).toBeVisible();
+        await page.goto('/es/blog/');
+        await expect(page.getByRole('link', { name: 'Todos', exact: true })).toBeVisible();
+    });
+
+    test('footer exposes LinkedIn and contact', async ({ page }) => {
+        await page.goto('/es/');
+        await expect(
+            page.locator('footer a[href="https://www.linkedin.com/in/darylemb"]'),
+        ).toBeVisible();
+        await expect(page.locator('footer a[href="/es/contact/"]')).toBeVisible();
+    });
+
+    test('skip link is present', async ({ page }) => {
+        await page.goto('/es/');
+        const skip = page.locator('a.skip-link');
+        await expect(skip).toHaveAttribute('href', '#main-content');
+        await skip.focus();
+        await expect(skip).toBeFocused();
+    });
+
+    test('English 404 copy appears under /en/', async ({ page }) => {
+        const response = await page.goto('/en/this-route-does-not-exist/');
+        expect(response?.status()).toBe(404);
+        await expect(page.locator('#not-found-title')).toHaveText('Page not found');
+        await expect(page.locator('#not-found-back')).toHaveAttribute('href', '/en/');
+    });
+
+    test('Escape closes the mobile menu and restores focus', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/es/');
+        const toggle = page.locator('#menu-toggle');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await page.keyboard.press('Escape');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(toggle).toBeFocused();
+    });
+
+    test('favicon.ico is served', async ({ request }) => {
+        const response = await request.get('/favicon.ico');
+        expect(response.status()).toBe(200);
+    });
+
+    test('sitemap omits root and construction pages', async ({ request }) => {
+        const index = await request.get('/sitemap-index.xml');
+        expect(index.ok()).toBeTruthy();
+        const sitemap = await request.get('/sitemap-0.xml');
+        expect(sitemap.ok()).toBeTruthy();
+        const xml = await sitemap.text();
+        expect(xml).not.toContain('https://daryl.sh/</loc>');
+        expect(xml).not.toContain('/construction');
+        expect(xml).toContain('https://daryl.sh/es/');
+    });
+
+    test('internal project links use a trailing slash', async ({ page }) => {
+        await page.goto('/es/projects/');
+        const href = await page.locator('a.proj').first().getAttribute('href');
+        expect(href).toMatch(/^\/es\/projects\/[a-z0-9-]+\/$/);
+    });
+});

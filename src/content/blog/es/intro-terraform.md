@@ -8,7 +8,7 @@ tags: ["Terraform", "IaC", "DevOps"]
 
 # Introducción a Terraform
 
-Terraform es una herramienta de infraestructura como código (IaC) que permite declarar recursos de nube en archivos de configuración...
+Terraform es una herramienta de infraestructura como código (IaC) que permite declarar recursos de nube en archivos de configuración.
 
 ## ¿Por qué IaC?
 

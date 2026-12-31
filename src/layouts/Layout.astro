@@ -5,7 +5,7 @@ import "@fontsource/space-grotesk/700.css";
 import "../styles/theme.css";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
-import { getLangFromUrl } from "../i18n/utils";
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
 import { buildSeoProps, type Lang, type SeoProps } from "../lib/seo";
 
 interface Props {
@@ -19,6 +19,7 @@ interface Props {
 }
 
 const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
 const cleanPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isNotFound =
     cleanPath === "/404" ||
@@ -60,6 +61,7 @@ const seo = buildSeoProps(seoProps, {
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="apple-touch-icon" href="/favicon.svg" />
         <meta name="generator" content={Astro.generator} />
@@ -122,9 +124,12 @@ const seo = buildSeoProps(seoProps, {
         <script type="application/ld+json" set:html={JSON.stringify(seo.jsonLd)}></script>
     </head>
     <body>
+        <a class="skip-link" href="#main-content">{t("skip")}</a>
         <div class="page-shell">
             <Navbar />
-            <slot />
+            <div id="main-content" tabindex="-1">
+                <slot />
+            </div>
             <Footer />
         </div>
     </body>
@@ -166,6 +171,26 @@ const seo = buildSeoProps(seoProps, {
     button:focus-visible {
         outline: 2px solid var(--violet);
         outline-offset: 3px;
+    }
+
+    .skip-link {
+        position: absolute;
+        left: 12px;
+        top: -48px;
+        z-index: 100;
+        background: var(--ink);
+        color: var(--bg-primary);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    .skip-link:focus {
+        top: 12px;
+    }
+
+    #main-content:focus {
+        outline: none;
     }
 
     code,

@@ -1,14 +1,18 @@
 ---
-// Toggle is a static UI element with a stable English label; no per-lang
-// translation needed.
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 ---
 
 <button
     id="theme-toggle"
     class="theme-toggle"
     type="button"
-    aria-label="Theme toggle"
-    title="Theme toggle"
+    aria-label={t("theme.toggle")}
+    title={t("theme.toggle")}
+    data-label-light={t("theme.to_light")}
+    data-label-dark={t("theme.to_dark")}
 >
     <svg
         class="icon icon-sun"
@@ -58,6 +62,14 @@
         const update = (): void => {
             const theme = getTheme();
             btn.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+            const nextLabel =
+                theme === "light"
+                    ? btn.getAttribute("data-label-dark")
+                    : btn.getAttribute("data-label-light");
+            if (nextLabel) {
+                btn.setAttribute("aria-label", nextLabel);
+                btn.setAttribute("title", nextLabel);
+            }
         };
 
         btn.addEventListener("click", () => {

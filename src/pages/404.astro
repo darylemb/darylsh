@@ -10,12 +10,93 @@ const t = useTranslations(lang);
     <main class="container">
         <div class="card box">
             <h1>404</h1>
-            <h2>{t("404.title")}</h2>
-            <p>{t("404.description")}</p>
-            <a href={`/${lang}/`} class="btn">{t("404.back")}</a>
+            <h2 id="not-found-title">{t("404.title")}</h2>
+            <p id="not-found-description">{t("404.description")}</p>
+            <a id="not-found-back" href={`/${lang}/`} class="btn">{t("404.back")}</a>
         </div>
     </main>
 </Layout>
+
+<script>
+    const path = window.location.pathname || "/";
+    const lang = path.startsWith("/en/") || path === "/en" ? "en" : "es";
+    const copy = {
+        es: {
+            title: "Página no encontrada",
+            description: "Parece que esta ruta no existe en el cluster.",
+            back: "Volver al inicio",
+            skip: "Saltar al contenido",
+            home: "Inicio",
+            about: "Sobre mí",
+            projects: "Proyectos",
+            resume: "Currículum",
+            blog: "Blog",
+            contact: "Contacto",
+            toggle: "EN",
+        },
+        en: {
+            title: "Page not found",
+            description: "It seems this route does not exist in the cluster.",
+            back: "Back to home",
+            skip: "Skip to content",
+            home: "Home",
+            about: "About",
+            projects: "Projects",
+            resume: "Resume",
+            blog: "Blog",
+            contact: "Contact",
+            toggle: "ES",
+        },
+    } as const;
+    const t = copy[lang];
+    const other = lang === "es" ? "en" : "es";
+    document.documentElement.lang = lang;
+    const title = document.getElementById("not-found-title");
+    const description = document.getElementById("not-found-description");
+    const back = document.getElementById("not-found-back");
+    const skip = document.querySelector(".skip-link");
+    if (title) title.textContent = t.title;
+    if (description) description.textContent = t.description;
+    if (back) {
+        back.textContent = t.back;
+        back.setAttribute("href", `/${lang}/`);
+    }
+    if (skip) skip.textContent = t.skip;
+    document.title = `${t.title} | Daryl`;
+
+    const brand = document.querySelector<HTMLAnchorElement>("a.brand");
+    if (brand) brand.href = `/${lang}/`;
+    const navMap: Array<[string, string]> = [
+        [`/${lang}/`, t.home],
+        [`/${lang}/about/`, t.about],
+        [`/${lang}/projects/`, t.projects],
+        [`/${lang}/resume/`, t.resume],
+        [`/${lang}/blog/`, t.blog],
+    ];
+    const navLinks = document.querySelectorAll<HTMLAnchorElement>("#nav-links > a");
+    navLinks.forEach((link, index) => {
+        const entry = navMap[index];
+        if (!entry) return;
+        link.href = entry[0];
+        link.textContent = entry[1];
+    });
+    const langToggle = document.querySelector<HTMLAnchorElement>("a.pill");
+    if (langToggle) {
+        langToggle.href = `/${other}/`;
+        langToggle.textContent = t.toggle;
+    }
+    const contact = document.querySelector<HTMLAnchorElement>("a.cta");
+    if (contact) {
+        contact.href = `/${lang}/contact/`;
+        contact.textContent = t.contact;
+    }
+    document.querySelectorAll<HTMLAnchorElement>(".footer-links a").forEach((link) => {
+        if (link.getAttribute("href")?.includes("/contact")) {
+            link.href = `/${lang}/contact/`;
+            link.textContent = t.contact;
+        }
+    });
+</script>
 
 <style>
     .container {

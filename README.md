@@ -17,6 +17,7 @@ This is my professional portfolio, built with **Astro 5.0** and designed to show
 - **Styling**: Vanilla CSS with a bento design system based on CSS variables, light/dark themes, and rounded cards.
 - **Fonts**: Space Grotesk and Inter (self-hosted via Fontsource).
 - **Deployment**: Optimized for [Cloudflare Pages](https://pages.cloudflare.com/).
+- **Contact form**: Cloudflare Pages Function at `/api/contact` sends mail through Resend when `RESEND_API_KEY` and `CONTACT_TO` are set. See `.env.example`.
 
 ## 📁 Project Structure
 

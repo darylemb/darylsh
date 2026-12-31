@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getLangFromUrl, useTranslations } from '../../src/i18n/utils';
+import { getLangFromUrl, localeHref, useTranslations } from '../../src/i18n/utils';
 
 describe('i18n utilities', () => {
     describe('getLangFromUrl', () => {
@@ -72,6 +72,24 @@ describe('i18n utilities', () => {
             expect(tEn('infra.title')).toBe('My infrastructure, live');
             expect(tEs('infra.protected')).toBe('Requiere acceso');
             expect(tEn('infra.protected')).toBe('Requires access');
+        });
+
+        it('translates resume, theme toggle, and blog all labels', () => {
+            expect(tEs('nav.resume')).toBe('Currículum');
+            expect(tEn('nav.resume')).toBe('Resume');
+            expect(tEs('theme.toggle')).toBe('Cambiar tema');
+            expect(tEs('blog.filter_all')).toBe('Todos');
+            expect(tEn('blog.filter_all')).toBe('All');
+        });
+    });
+
+    describe('localeHref', () => {
+        it('always appends a trailing slash', () => {
+            expect(localeHref('es')).toBe('/es/');
+            expect(localeHref('en', 'projects')).toBe('/en/projects/');
+            expect(localeHref('es', '/blog/intro-terraform')).toBe(
+                '/es/blog/intro-terraform/',
+            );
         });
     });
 });

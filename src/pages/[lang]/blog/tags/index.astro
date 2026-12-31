@@ -21,7 +21,7 @@ const counts = await getTagCounts(lang);
         : `Browse ${tags.length} blog topics: Kubernetes, Terraform, AWS, GCP, DevOps, and more.`}
 >
     <main class="tags-page container">
-        <a href={`/${lang}/blog`} class="back-link">
+        <a href={`/${lang}/blog/`} class="back-link">
             ← {lang === "es" ? "Volver al blog" : "Back to blog"}
         </a>
         <h1>{lang === "es" ? "Tags" : "Tags"}</h1>
@@ -44,7 +44,7 @@ const counts = await getTagCounts(lang);
                     {tags.map((tag) => (
                         <li>
                             <a
-                                href={`/${lang}/blog?tag=${encodeURIComponent(tag)}`}
+                                href={`/${lang}/blog/?tag=${encodeURIComponent(tag)}`}
                                 class="tag-pill outline"
                             >
                                 <span class="tag-name">#{tag}</span>

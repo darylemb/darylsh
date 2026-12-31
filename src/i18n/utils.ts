@@ -11,3 +11,9 @@ export function useTranslations(lang: keyof typeof i18n) {
         return i18n[lang][key] || i18n[defaultLang][key];
     }
 }
+
+/** Build a locale-prefixed path that always ends with a trailing slash. */
+export function localeHref(lang: string, path = ''): string {
+    const clean = path.replace(/^\/+|\/+$/g, '');
+    return clean ? `/${lang}/${clean}/` : `/${lang}/`;
+}

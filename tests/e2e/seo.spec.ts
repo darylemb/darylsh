@@ -91,12 +91,12 @@ for (const { lang, path } of SEO_PAGES) {
 
 test.describe('404 page', () => {
     test('does NOT have hreflang (404 is content-free)', async ({ page }) => {
-        await page.goto('/404');
+        await page.goto('/404.html');
         await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
     });
 
     test('still has Open Graph tags', async ({ page }) => {
-        await page.goto('/404');
+        await page.goto('/404.html');
         await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
     });
 });

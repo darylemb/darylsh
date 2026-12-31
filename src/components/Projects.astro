@@ -32,14 +32,14 @@ const projects = featuredOnly
                     <Tag>{t("projects.title")}</Tag>
                     <p>{t("projects.description")}</p>
                 </div>
-                <a class="all" href={`/${lang}/projects`}>
+                <a class="all" href={`/${lang}/projects/`}>
                     {t("projects.all")} →
                 </a>
             </div>
             {projects.map((project, index) => (
                 <a
                     class:list={["card", "proj", { feature: index === 0 }]}
-                    href={`/${lang}/projects/${slugifyProjectId(project)}`}
+                    href={`/${lang}/projects/${slugifyProjectId(project)}/`}
                 >
                     <div class="top">
                         <span class="n">
@@ -73,7 +73,7 @@ const projects = featuredOnly
                             "proj",
                             { feature: index === 0 && featuredOnly },
                         ]}
-                        href={`/${lang}/projects/${slugifyProjectId(project)}`}
+                        href={`/${lang}/projects/${slugifyProjectId(project)}/`}
                     >
                         <div class="top">
                             <span class="n">
@@ -198,14 +198,14 @@ const projects = featuredOnly
     }
 
     .proj.feature {
-        background: var(--violet);
+        background: var(--violet-feature);
         color: #fff;
-        border-color: var(--violet);
+        border-color: var(--violet-feature);
     }
 
     .proj.feature .n,
     .proj.feature p {
-        color: #dcd4ff;
+        color: #fff;
     }
 
     .proj.feature .go {

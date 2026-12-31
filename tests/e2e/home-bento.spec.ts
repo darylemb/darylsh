@@ -43,7 +43,7 @@ for (const lang of ['es', 'en'] as const) {
     });
 
     test(`${lang} public pages omit employer names`, async ({ page }) => {
-        for (const path of [`/${lang}/`, `/${lang}/about`, `/${lang}/resume`]) {
+        for (const path of [`/${lang}/`, `/${lang}/about/`, `/${lang}/resume/`]) {
             await page.goto(path);
             const body = await page.locator('body').innerText();
             for (const employer of EMPLOYERS) {

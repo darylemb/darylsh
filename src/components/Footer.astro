@@ -1,5 +1,6 @@
 ---
 import { getLangFromUrl, useTranslations } from "../i18n/utils";
+import { SITE } from "../lib/seo";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -8,10 +9,16 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
     <span>© {year} {t("footer.copy")}</span>
-    <span>
-        <a href="https://github.com/darylemb" target="_blank" rel="noopener noreferrer"
+    <span class="footer-links">
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer"
             >github.com/darylemb</a
         >
+        ·
+        <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer"
+            >{t("footer.linkedin")}</a
+        >
+        ·
+        <a href={`/${lang}/contact/`}>{t("footer.contact")}</a>
         · ES / EN
     </span>
 </footer>
@@ -24,6 +31,13 @@ const year = new Date().getFullYear();
         color: var(--muted);
         font-size: 13px;
         padding: 28px 8px 0;
+    }
+
+    .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
     }
 
     .site-footer a:hover {

@@ -10,8 +10,16 @@ describe('experience copy', () => {
         }
     });
 
-    it('uses employer-free periods', () => {
+    it('lists the four resume roles and periods', () => {
+        expect(getExperience('es')).toHaveLength(4);
+        expect(getExperience('en')).toHaveLength(4);
         expect(getExperience('es')[0]?.period).toBe('2022 — hoy');
         expect(getExperience('en')[0]?.period).toBe('2022 — present');
+        expect(getExperience('en')[2]?.role).toBe('Jr DevOps Engineer');
+        expect(getExperience('en')[2]?.period).toBe('Aug 2021 — Feb 2022');
+        expect(getExperience('en')[3]?.role).toBe(
+            'Backend Developer / Middleware Engineer',
+        );
+        expect(getExperience('es')[3]?.period).toBe('may 2021 — ago 2021');
     });
 });
