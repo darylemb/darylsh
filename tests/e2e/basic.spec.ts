@@ -23,17 +23,22 @@ for (const { lang, path } of CRITICAL_PAGES) {
             jsErrors.push(error.message);
         });
         page.on('console', (msg) => {
-            if (msg.type() === 'error') {
-                consoleErrors.push(msg.text());
+            if (msg.type() !== 'error') return;
+            const text = msg.text();
+            // GitHub's public API rate-limits CI runners with 403; the profile
+            // card already keeps placeholders when that request fails.
+            if (text.includes('Failed to load resource') && text.includes('403')) {
+                return;
             }
+            consoleErrors.push(text);
         });
         page.on('requestfailed', (request) => {
             failedRequests.push(`${request.method()} ${request.url()}`);
         });
         page.on('response', (response) => {
-            if (response.status() >= 400) {
-                failedRequests.push(`${response.status()} ${response.url()}`);
-            }
+            if (response.status() < 400) return;
+            if (response.url().startsWith('https://api.github.com/')) return;
+            failedRequests.push(`${response.status()} ${response.url()}`);
         });
 
         await page.goto(testPath);
