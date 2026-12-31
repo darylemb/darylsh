@@ -13,7 +13,7 @@ const post = posts[0];
     <p class="lbl">{t("blog.kicker")}</p>
     {
         post ? (
-            <a class="post" href={`/${lang}/blog/${slugifyPostId(post)}`}>
+            <a class="post" href={`/${lang}/blog/${slugifyPostId(post)}/`}>
                 <p class="date">
                     {post.data.pubDate.toLocaleDateString(lang, {
                         year: "numeric",

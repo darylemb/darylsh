@@ -1,7 +1,7 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { getLangFromUrl } from "../../../i18n/utils";
+import { getLangFromUrl, useTranslations } from "../../../i18n/utils";
 import type { Lang } from "../../../lib/seo";
 import {
     slugifyProjectId,
@@ -40,7 +40,9 @@ interface Props {
 
 const { project, allProjects } = Astro.props as Props;
 const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
 const { Content } = await project.render();
+const hasBody = (project.body ?? "").trim().length > 0;
 
 const nextProject = getNextProject(project, allProjects);
 const prevProject = getPrevProject(project, allProjects);
@@ -54,7 +56,7 @@ const prevProject = getPrevProject(project, allProjects);
     tags={project.data.tags.map((t) => t.name)}
 >
     <main class="project-page container">
-        <a href={`/${lang}/projects`} class="back-link">
+        <a href={`/${lang}/projects/`} class="back-link">
             ← {lang === "es" ? "Volver a proyectos" : "Back to projects"}
         </a>
 
@@ -87,7 +89,7 @@ const prevProject = getPrevProject(project, allProjects);
             </header>
 
             <div class="content">
-                <Content />
+                {hasBody ? <Content /> : <p>{t("projects.details_pending")}</p>}
             </div>
 
             {
@@ -125,7 +127,7 @@ const prevProject = getPrevProject(project, allProjects);
                 <nav class="project-nav" aria-label="Project navigation">
                     {prevProject ? (
                         <a
-                            href={`/${lang}/projects/${slugifyProjectId(prevProject)}`}
+                            href={`/${lang}/projects/${slugifyProjectId(prevProject)}/`}
                             class="nav-link nav-prev"
                         >
                             <span class="nav-label">
@@ -143,7 +145,7 @@ const prevProject = getPrevProject(project, allProjects);
                     )}
                     {nextProject ? (
                         <a
-                            href={`/${lang}/projects/${slugifyProjectId(nextProject)}`}
+                            href={`/${lang}/projects/${slugifyProjectId(nextProject)}/`}
                             class="nav-link nav-next"
                         >
                             <span class="nav-label">

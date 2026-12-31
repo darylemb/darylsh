@@ -1,5 +1,6 @@
 ---
 import { getLangFromUrl, useTranslations } from "../i18n/utils";
+import { SITE } from "../lib/seo";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -12,7 +13,16 @@ const t = useTranslations(lang);
     </div>
 
     <div class="glass form-container">
-        <form id="contact-form">
+        <form
+            id="contact-form"
+            method="post"
+            action="/api/contact"
+            data-sending={t("contact.sending")}
+            data-success={t("contact.success")}
+            data-error={t("contact.error")}
+            data-rate-limited={t("contact.rate_limited")}
+            data-unavailable={t("contact.unavailable")}
+        >
             <div class="input-group">
                 <label for="name">{t("contact.name")}</label>
                 <input
@@ -20,6 +30,8 @@ const t = useTranslations(lang);
                     id="name"
                     name="name"
                     required
+                    maxlength="100"
+                    autocomplete="name"
                     placeholder="John Doe"
                 />
             </div>
@@ -31,6 +43,8 @@ const t = useTranslations(lang);
                     id="email"
                     name="email"
                     required
+                    maxlength="200"
+                    autocomplete="email"
                     placeholder="john@example.com"
                 />
             </div>
@@ -42,36 +56,114 @@ const t = useTranslations(lang);
                     name="message"
                     rows="5"
                     required
+                    minlength="10"
+                    maxlength="5000"
                     placeholder="..."></textarea>
             </div>
 
+            <div class="hp" aria-hidden="true">
+                <label for="website">{t("contact.honeypot")}</label>
+                <input
+                    type="text"
+                    id="website"
+                    name="website"
+                    tabindex="-1"
+                    autocomplete="off"
+                />
+            </div>
+
+            <input type="hidden" name="formLoadTime" id="formLoadTime" value="" />
+
             <button type="submit" class="btn-submit">
                 {t("contact.send")}
-                <span class="loader hidden"></span>
             </button>
-            <p id="form-status" class="hidden"></p>
+            <p id="form-status" class="hidden" role="status" aria-live="polite"></p>
+            <p class="fallback">
+                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer"
+                    >{t("contact.linkedin")}</a
+                >
+                ·
+                <a href={SITE.github} target="_blank" rel="noopener noreferrer"
+                    >{t("contact.github")}</a
+                >
+            </p>
         </form>
     </div>
 </section>
 
 <script>
-    const form = document.getElementById("contact-form") as HTMLFormElement;
+    const form = document.getElementById("contact-form") as HTMLFormElement | null;
     const status = document.getElementById("form-status");
+    const loadField = document.getElementById("formLoadTime") as HTMLInputElement | null;
+    const submit = form?.querySelector("button[type='submit']") as HTMLButtonElement | null;
 
-    form?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const formData = new FormData(form); // Wired in 002d-contact-form-backend
+    if (loadField) {
+        loadField.value = String(Date.now());
+    }
 
-        // This will call the Cloudflare Worker eventually
-        // For now, we simulate success
-        status?.classList.remove("hidden");
-        status!.innerText = "Sending... (Simulated)";
+    function setStatus(message: string, kind: "ok" | "error" | "info") {
+        if (!status) return;
+        status.classList.remove("hidden");
+        status.dataset.kind = kind;
+        status.textContent = message;
+    }
 
-        setTimeout(() => {
-            status!.innerText = "¡Mensaje enviado con éxito! (Simulated)";
-            form.reset();
-        }, 1500);
+    form?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!form || !submit) return;
+
+        const sending = form.dataset.sending ?? "Sending…";
+        const success = form.dataset.success ?? "Sent.";
+        const error = form.dataset.error ?? "Error";
+        const rateLimited = form.dataset.rateLimited ?? error;
+        const unavailable = form.dataset.unavailable ?? error;
+
+        submit.disabled = true;
+        setStatus(sending, "info");
+
+        const formData = new FormData(form);
+        const payload = {
+            name: String(formData.get("name") ?? ""),
+            email: String(formData.get("email") ?? ""),
+            message: String(formData.get("message") ?? ""),
+            website: String(formData.get("website") ?? ""),
+            formLoadTime: Number(formData.get("formLoadTime") ?? Date.now()),
+        };
+
+        try {
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            const data = (await response.json().catch(() => ({}))) as {
+                success?: boolean;
+                error?: string;
+            };
+
+            if (response.ok && data.success) {
+                setStatus(success, "ok");
+                form.reset();
+                if (loadField) loadField.value = String(Date.now());
+                return;
+            }
+
+            if (response.status === 429 || data.error === "rate_limited") {
+                setStatus(rateLimited, "error");
+                return;
+            }
+
+            if (response.status === 503 || data.error === "not_configured") {
+                setStatus(unavailable, "error");
+                return;
+            }
+
+            setStatus(error, "error");
+        } catch {
+            setStatus(unavailable, "error");
+        } finally {
+            submit.disabled = false;
+        }
     });
 </script>
 
@@ -90,7 +182,7 @@ const t = useTranslations(lang);
         margin-bottom: 4rem;
     }
 
-    h2 {
+    h1 {
         font-size: 3rem;
         margin-bottom: 1rem;
     }
@@ -142,10 +234,39 @@ const t = useTranslations(lang);
         transition: opacity 0.2s;
     }
 
+    .btn-submit:disabled {
+        opacity: 0.7;
+        cursor: wait;
+    }
+
     #form-status {
         margin-top: 1.5rem;
         text-align: center;
         font-size: 0.9rem;
+    }
+
+    #form-status[data-kind="error"] {
+        color: #ff8a8a;
+    }
+
+    .fallback {
+        margin-top: 1.25rem;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .fallback a {
+        color: var(--violet);
+        font-weight: 600;
+    }
+
+    .hp {
+        position: absolute;
+        left: -10000px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
     }
 
     .hidden {

@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
     site: 'https://daryl.sh',
+    trailingSlash: 'always',
     i18n: {
         defaultLocale: 'es',
         locales: ['es', 'en'],
@@ -13,5 +14,15 @@ export default defineConfig({
         }
     },
     prefetch: true,
-    integrations: [sitemap()]
+    integrations: [
+        sitemap({
+            filter: (page) => {
+                const path = new URL(page).pathname;
+                if (path === '/' || path === '') return false;
+                if (path.includes('/construction')) return false;
+                if (path.includes('/404')) return false;
+                return true;
+            },
+        }),
+    ],
 });

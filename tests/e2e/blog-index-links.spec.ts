@@ -6,17 +6,17 @@ import { test, expect } from '@playwright/test';
  */
 
 test('ES blog card links to post detail, not /construction', async ({ page }) => {
-    await page.goto('/es/blog');
+    await page.goto('/es/blog/');
     const readMore = page.locator('a.read-more').first();
     await expect(readMore).toBeVisible();
     const href = await readMore.getAttribute('href');
-    expect(href).toMatch(/^\/es\/blog\/intro-terraform$/);
+    expect(href).toMatch(/^\/es\/blog\/intro-terraform\/$/);
 });
 
 test('EN blog card links to post detail, not /construction', async ({ page }) => {
-    await page.goto('/en/blog');
+    await page.goto('/en/blog/');
     const readMore = page.locator('a.read-more').first();
     await expect(readMore).toBeVisible();
     const href = await readMore.getAttribute('href');
-    expect(href).toMatch(/^\/en\/blog\/intro-terraform$/);
+    expect(href).toMatch(/^\/en\/blog\/intro-terraform\/$/);
 });

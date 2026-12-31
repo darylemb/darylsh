@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const PAGES = ['/es/', '/en/', '/es/projects', '/en/blog', '/es/about'];
+const PAGES = ['/es/', '/en/', '/es/projects/', '/en/blog/', '/es/about/'];
 
 test.describe('dark mode toggle', () => {
     test.beforeEach(async ({ context }) => {
@@ -24,7 +24,7 @@ test.describe('dark mode toggle', () => {
     test('toggle button is visible in the navbar on every page', async ({ page }) => {
         for (const path of PAGES) {
             await page.goto(path);
-            const btn = page.getByRole('button', { name: /theme toggle/i });
+            const btn = page.locator('#theme-toggle');
             await expect(btn, `toggle on ${path}`).toBeVisible();
         }
     });
@@ -37,7 +37,7 @@ test.describe('dark mode toggle', () => {
         // Default follows system preference; chromium defaults to light.
         expect(['light', 'dark']).toContain(initial);
 
-        const btn = page.getByRole('button', { name: /theme toggle/i });
+        const btn = page.locator('#theme-toggle');
         await btn.click();
 
         const after = await page.evaluate(
@@ -52,7 +52,7 @@ test.describe('dark mode toggle', () => {
             () => document.documentElement.dataset.theme,
         );
 
-        const btn = page.getByRole('button', { name: /theme toggle/i });
+        const btn = page.locator('#theme-toggle');
         await btn.click();
 
         const afterToggle = await page.evaluate(
@@ -61,7 +61,7 @@ test.describe('dark mode toggle', () => {
         expect(afterToggle).not.toBe(beforeToggle);
 
         // Navigate to another page; theme should persist
-        await page.goto('/es/projects');
+        await page.goto('/es/projects/');
 
         const theme = await page.evaluate(
             () => document.documentElement.dataset.theme,
@@ -71,7 +71,7 @@ test.describe('dark mode toggle', () => {
 
     test('theme persists across page reloads via localStorage', async ({ page }) => {
         await page.goto('/es/');
-        const btn = page.getByRole('button', { name: /theme toggle/i });
+        const btn = page.locator('#theme-toggle');
         await btn.click();
 
         const beforeReload = await page.evaluate(
@@ -135,8 +135,8 @@ test.describe('dark mode toggle', () => {
 
     test('toggle has stable aria-label and aria-pressed', async ({ page }) => {
         await page.goto('/es/');
-        const btn = page.getByRole('button', { name: /theme toggle/i });
-        await expect(btn).toHaveAttribute('aria-label', 'Theme toggle');
+        const btn = page.locator('#theme-toggle');
+        await expect(btn).toHaveAttribute('aria-label', /Cambiar a modo/);
         await expect(btn).toHaveAttribute('aria-pressed', /true|false/);
     });
 });

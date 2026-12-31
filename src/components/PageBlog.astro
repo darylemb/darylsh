@@ -29,16 +29,16 @@ const allTags = await getAllTagsForLang(lang);
                 aria-label={lang === "es" ? "Filtrar por tag" : "Filter by tag"}
             >
                 <a
-                    href={`/${lang}/blog`}
+                    href={`/${lang}/blog/`}
                     class="tag-pill active"
                     data-tag-all
                     aria-current="true"
                 >
-                    All
+                    {t("blog.filter_all")}
                 </a>
                 {allTags.map((tag) => (
                     <a
-                        href={`/${lang}/blog?tag=${encodeURIComponent(tag)}`}
+                        href={`/${lang}/blog/?tag=${encodeURIComponent(tag)}`}
                         class="tag-pill outline"
                         data-tag={tag}
                     >
@@ -46,7 +46,7 @@ const allTags = await getAllTagsForLang(lang);
                     </a>
                 ))}
                 <a
-                    href={`/${lang}/blog/tags`}
+                    href={`/${lang}/blog/tags/`}
                     class="tag-pill outline all-tags-link"
                     title={lang === "es"
                         ? "Ver todos los tags"
@@ -78,7 +78,7 @@ const allTags = await getAllTagsForLang(lang);
                     <div class="tags">
                         {post.data.tags?.map((tag) => (
                             <a
-                                href={`/${lang}/blog?tag=${encodeURIComponent(tag)}`}
+                                href={`/${lang}/blog/?tag=${encodeURIComponent(tag)}`}
                                 class="tag"
                             >
                                 #{tag}
@@ -86,7 +86,7 @@ const allTags = await getAllTagsForLang(lang);
                         ))}
                     </div>
                     <a
-                        href={`/${lang}/blog/${slugifyPostId(post)}`}
+                        href={`/${lang}/blog/${slugifyPostId(post)}/`}
                         class="read-more"
                     >
                         {lang === "es" ? "Leer más" : "Read more"} <span>→</span>
@@ -100,7 +100,7 @@ const allTags = await getAllTagsForLang(lang);
         <p>
             <span data-empty-message></span>
         </p>
-        <a href={`/${lang}/blog`} class="clear-link" data-clear-link>
+        <a href={`/${lang}/blog/`} class="clear-link" data-clear-link>
             {lang === "es" ? "Ver todos los posts" : "See all posts"}
         </a>
     </div>

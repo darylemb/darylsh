@@ -40,7 +40,9 @@ function isActive(match: string) {
         class="menu-toggle"
         id="menu-toggle"
         type="button"
-        aria-label={lang === "es" ? "Abrir menú" : "Open menu"}
+        aria-label={t("nav.menu_open")}
+        data-label-open={t("nav.menu_open")}
+        data-label-close={t("nav.menu_close")}
         aria-expanded="false"
         aria-controls="nav-links"
     >
@@ -64,7 +66,7 @@ function isActive(match: string) {
         <div class="nav-extra">
             <a href={toggleHref} class="pill">{toggleLabel}</a>
             <ThemeToggle />
-            <a href={getRelativeLocaleUrl(lang, "contact")} class="cta"
+            <a href={getRelativeLocaleUrl(lang, "contact/")} class="cta"
                 >{t("nav.contact")}</a
             >
         </div>
@@ -76,16 +78,31 @@ function isActive(match: string) {
     const toggle = document.getElementById("menu-toggle");
     const links = document.querySelectorAll(".links a");
 
+    function setMenu(open: boolean) {
+        nav?.classList.toggle("nav-open", open);
+        toggle?.setAttribute("aria-expanded", open ? "true" : "false");
+        const label = open
+            ? toggle?.getAttribute("data-label-close")
+            : toggle?.getAttribute("data-label-open");
+        if (toggle && label) toggle.setAttribute("aria-label", label);
+    }
+
     toggle?.addEventListener("click", () => {
-        const open = nav?.classList.toggle("nav-open");
-        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        const open = !nav?.classList.contains("nav-open");
+        setMenu(open);
     });
 
     links.forEach((link) => {
         link.addEventListener("click", () => {
-            nav?.classList.remove("nav-open");
-            toggle?.setAttribute("aria-expanded", "false");
+            setMenu(false);
         });
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (!nav?.classList.contains("nav-open")) return;
+        setMenu(false);
+        toggle?.focus();
     });
 </script>
 
