@@ -1,6 +1,5 @@
 ---
 import Layout from "../../../../layouts/Layout.astro";
-import Navbar from "../../../../components/Navbar.astro";
 import { getAllTagsForLang, getTagCounts } from "../../../../lib/blog";
 import { getLangFromUrl } from "../../../../i18n/utils";
 
@@ -21,7 +20,6 @@ const counts = await getTagCounts(lang);
         ? `Explora ${tags.length} temas del blog: Kubernetes, Terraform, AWS, GCP, DevOps, y más.`
         : `Browse ${tags.length} blog topics: Kubernetes, Terraform, AWS, GCP, DevOps, and more.`}
 >
-    <Navbar />
     <main class="tags-page container">
         <a href={`/${lang}/blog`} class="back-link">
             ← {lang === "es" ? "Volver al blog" : "Back to blog"}
@@ -62,7 +60,7 @@ const counts = await getTagCounts(lang);
 
 <style>
     .tags-page {
-        padding: 100px 2rem 4rem;
+        padding: 28px 0 24px;
         max-width: 900px;
         margin: 0 auto;
     }

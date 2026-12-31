@@ -1,21 +1,39 @@
 ---
-import Navbar from "../components/Navbar.astro";
 import Hero from "../components/Hero.astro";
-import Projects from "../components/Projects.astro";
+import ProfileCard from "../components/ProfileCard.astro";
 import TechStack from "../components/TechStack.astro";
-import GithubStats from "../components/GithubStats.astro";
+import Experience from "../components/Experience.astro";
+import Projects from "../components/Projects.astro";
+import InfraSection from "../components/InfraSection.astro";
+import Certifications from "../components/Certifications.astro";
+import LatestPost from "../components/LatestPost.astro";
+import ContactCta from "../components/ContactCta.astro";
 ---
 
-<Navbar />
-<main>
+<main class="bento">
     <Hero />
+    <ProfileCard />
     <TechStack />
-    <GithubStats />
-    <Projects />
+    <Experience />
+    <Projects variant="bento" featuredOnly />
+    <InfraSection />
+    <Certifications />
+    <LatestPost />
+    <ContactCta />
 </main>
 
 <style>
-    main {
+    .bento {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 20px;
+        margin-top: 20px;
         width: 100%;
+    }
+
+    @media (max-width: 960px) {
+        .bento {
+            gap: 14px;
+        }
     }
 </style>

@@ -1,9 +1,16 @@
 ---
+import Layout from "../../layouts/Layout.astro";
 import PageConstruction from "../../components/PageConstruction.astro";
+import { getLangFromUrl, useTranslations } from "../../i18n/utils";
 
 export function getStaticPaths() {
     return [{ params: { lang: "es" } }, { params: { lang: "en" } }];
 }
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 ---
 
-<PageConstruction />
+<Layout title={`${t("construction.title")} | Daryl`}>
+    <PageConstruction />
+</Layout>

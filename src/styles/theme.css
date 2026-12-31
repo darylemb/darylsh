@@ -1,38 +1,62 @@
 /*
- * Theme variables for light/dark mode.
- * Dark is the default (no data-theme attribute needed).
- * Light is opt-in via [data-theme="light"] on <html>.
- *
- * The `*` transition is intentionally scoped to color-related properties only
- * to avoid animating layout-affecting properties. Override with
- * `prefers-reduced-motion` to disable entirely.
+ * Bento palette for light/dark mode.
+ * Dark is the default. Light is opt-in via [data-theme="light"] on <html>.
  */
 
 :root {
-    /* Dark theme (default) */
-    --bg-primary: #0a0a0a;
-    --bg-secondary: #141414;
-    --accent-primary: #3b82f6;
-    --accent-secondary: #8b5cf6;
-    --text-primary: #f3f4f6;
-    --text-secondary: #9ca3af;
-    --glass-bg: rgba(255, 255, 255, 0.03);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --code-bg: #1e1e1e;
-    --link-hover: #60a5fa;
+    color-scheme: dark;
+    --bg-primary: #0e1016;
+    --bg-secondary: #171a24;
+    --card: #171a24;
+    --ink: #f4f5fa;
+    --muted: #a3a9bb;
+    --line: #2c3142;
+    --violet: #8b73ff;
+    --violet-soft: #2a2450;
+    --violet-chip: #c9beff;
+    --lime: #c8f54e;
+    --lime-ink: #1b2208;
+    --hero: #10131c;
+    --hero-text: #ffffff;
+    --hero-muted: #c9ccda;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --accent-primary: var(--violet);
+    --accent-secondary: var(--lime);
+    --text-primary: var(--ink);
+    --text-secondary: var(--muted);
+    --glass-bg: var(--card);
+    --glass-border: var(--line);
+    --code-bg: #12151e;
+    --link-hover: #b7a8ff;
+    --font-display: "Space Grotesk", sans-serif;
+    --font-body: "Inter Variable", Inter, sans-serif;
 }
 
 :root[data-theme="light"] {
-    --bg-primary: #f8fafc;
-    --bg-secondary: #f1f5f9;
-    --accent-primary: #2563eb;
-    --accent-secondary: #7c3aed;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --glass-bg: rgba(0, 0, 0, 0.03);
-    --glass-border: rgba(0, 0, 0, 0.1);
-    --code-bg: #f1f5f9;
-    --link-hover: #1d4ed8;
+    color-scheme: light;
+    --bg-primary: #f3f4f8;
+    --bg-secondary: #ffffff;
+    --card: #ffffff;
+    --ink: #11131a;
+    --muted: #646a7a;
+    --line: #e4e6ee;
+    --violet: #6d4aff;
+    --violet-soft: #efeaff;
+    --violet-chip: #4b2fd6;
+    --lime: #c8f54e;
+    --lime-ink: #1b2208;
+    --hero: #14161f;
+    --hero-text: #ffffff;
+    --hero-muted: #c9ccda;
+    --shadow: 0 1px 2px rgba(17, 19, 26, 0.04);
+    --accent-primary: var(--violet);
+    --accent-secondary: var(--lime);
+    --text-primary: var(--ink);
+    --text-secondary: var(--muted);
+    --glass-bg: var(--card);
+    --glass-border: var(--line);
+    --code-bg: #eef0f6;
+    --link-hover: #4b2fd6;
 }
 
 * {

@@ -1,0 +1,38 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+    <span>© {year} {t("footer.copy")}</span>
+    <span>
+        <a href="https://github.com/darylemb" target="_blank" rel="noopener noreferrer"
+            >github.com/darylemb</a
+        >
+        · ES / EN
+    </span>
+</footer>
+
+<style>
+    .site-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 13px;
+        padding: 28px 8px 0;
+    }
+
+    .site-footer a:hover {
+        color: var(--ink);
+    }
+
+    @media (max-width: 720px) {
+        .site-footer {
+            flex-direction: column;
+        }
+    }
+</style>

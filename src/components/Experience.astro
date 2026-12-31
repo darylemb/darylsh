@@ -1,0 +1,110 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+import { getExperience } from "../lib/experience";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const experience = getExperience(lang);
+---
+
+<section class="card expc">
+    <p class="lbl">{t("resume.title")}</p>
+    <h2>{t("resume.heading")}</h2>
+    <ol class="tl">
+        {
+            experience.map((job) => (
+                <li class="job">
+                    <p class="per">{job.period}</p>
+                    <h3>{job.role}</h3>
+                    <p>{job.summary}</p>
+                </li>
+            ))
+        }
+    </ol>
+    <a class="cv" href="/resume.pdf" download="Daryl_Mendoza_Resume.pdf"
+        >{t("resume.download")} ↓</a
+    >
+</section>
+
+<style>
+    .expc {
+        grid-column: span 7;
+        padding: 32px;
+    }
+
+    h2 {
+        font-size: 30px;
+        margin-top: 8px;
+    }
+
+    .tl {
+        position: relative;
+        margin-top: 18px;
+        padding-left: 26px;
+        list-style: none;
+    }
+
+    .tl::before {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 8px;
+        bottom: 8px;
+        width: 2px;
+        background: var(--line);
+    }
+
+    .job {
+        position: relative;
+        padding-bottom: 22px;
+    }
+
+    .job:last-child {
+        padding-bottom: 0;
+    }
+
+    .job::before {
+        content: "";
+        position: absolute;
+        left: -26px;
+        top: 6px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--violet);
+        border: 3px solid var(--card);
+        box-shadow: 0 0 0 1px var(--violet);
+    }
+
+    .per {
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    h3 {
+        font-size: 20px;
+        margin: 4px 0 6px;
+    }
+
+    .job p:last-child {
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.55;
+    }
+
+    .cv {
+        display: inline-block;
+        margin-top: 22px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 18px;
+        font-weight: 600;
+        font-size: 15px;
+    }
+
+    @media (max-width: 960px) {
+        .expc {
+            grid-column: span 12;
+        }
+    }
+</style>

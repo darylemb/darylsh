@@ -1,6 +1,5 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
-import Navbar from "../../../components/Navbar.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { getLangFromUrl } from "../../../i18n/utils";
 import type { Lang } from "../../../lib/seo";
@@ -54,7 +53,6 @@ const prevProject = getPrevProject(project, allProjects);
     publishedTime={project.data.pubDate.toISOString()}
     tags={project.data.tags.map((t) => t.name)}
 >
-    <Navbar />
     <main class="project-page container">
         <a href={`/${lang}/projects`} class="back-link">
             ← {lang === "es" ? "Volver a proyectos" : "Back to projects"}
@@ -169,7 +167,7 @@ const prevProject = getPrevProject(project, allProjects);
 
 <style>
     .project-page {
-        padding: 100px 2rem 4rem;
+        padding: 28px 0 24px;
         max-width: 900px;
         margin: 0 auto;
     }
@@ -305,7 +303,7 @@ const prevProject = getPrevProject(project, allProjects);
         display: inline-block;
         padding: 0.6rem 1.2rem;
         background: var(--accent-primary);
-        color: var(--bg-primary);
+        color: #fff;
         border-radius: 0.5rem;
         text-decoration: none;
         font-weight: 600;

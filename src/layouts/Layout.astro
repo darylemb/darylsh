@@ -1,6 +1,10 @@
 ---
-import "@fontsource-variable/roboto-mono";
+import "@fontsource-variable/inter";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/700.css";
 import "../styles/theme.css";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
 import { getLangFromUrl } from "../i18n/utils";
 import { buildSeoProps, type Lang, type SeoProps } from "../lib/seo";
 
@@ -118,7 +122,11 @@ const seo = buildSeoProps(seoProps, {
         <script type="application/ld+json" set:html={JSON.stringify(seo.jsonLd)}></script>
     </head>
     <body>
-        <slot />
+        <div class="page-shell">
+            <Navbar />
+            <slot />
+            <Footer />
+        </div>
     </body>
 </html>
 
@@ -133,8 +141,8 @@ const seo = buildSeoProps(seoProps, {
     body {
         background-color: var(--bg-primary);
         color: var(--text-primary);
-        font-family: "Roboto Mono Variable", monospace;
-        height: 100%;
+        font-family: var(--font-body);
+        min-height: 100%;
         width: 100%;
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
@@ -144,7 +152,7 @@ const seo = buildSeoProps(seoProps, {
     h2,
     h3,
     h4 {
-        font-family: "Roboto Mono Variable", monospace;
+        font-family: var(--font-display);
         font-weight: 700;
         letter-spacing: -0.02em;
     }
@@ -154,6 +162,12 @@ const seo = buildSeoProps(seoProps, {
         text-decoration: none;
     }
 
+    a:focus-visible,
+    button:focus-visible {
+        outline: 2px solid var(--violet);
+        outline-offset: 3px;
+    }
+
     code,
     pre {
         background-color: var(--code-bg);
@@ -161,7 +175,57 @@ const seo = buildSeoProps(seoProps, {
         padding: 0.1em 0.3em;
     }
 
-    /* Micro-animations */
+    .page-shell {
+        width: min(1312px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 28px 0 48px;
+    }
+
+    .glass,
+    .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+    }
+
+    .lbl {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 600;
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 7px 12px;
+        border-radius: 10px;
+        background: var(--bg-primary);
+        border: 1px solid var(--line);
+    }
+
+    .chip.v {
+        background: var(--violet-soft);
+        border-color: color-mix(in srgb, var(--violet) 28%, var(--line));
+        color: var(--violet-chip);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px 24px;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 15px;
+    }
+
     .hover-lift {
         transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
@@ -169,11 +233,10 @@ const seo = buildSeoProps(seoProps, {
         transform: translateY(-4px);
     }
 
-    /* Utility: Glassmorphism */
-    .glass {
-        background: var(--glass-bg);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid var(--glass-border);
+    @media (max-width: 720px) {
+        .page-shell {
+            width: min(100% - 24px, 1312px);
+            padding-top: 16px;
+        }
     }
 </style>

@@ -1,0 +1,298 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+import { infraRepos, infraServices } from "../lib/infra";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<div class="phead" id="infra">
+    <div>
+        <p class="lbl">{t("infra.kicker")}</p>
+        <h2>{t("infra.title")}</h2>
+        <p>{t("infra.description")}</p>
+    </div>
+</div>
+
+<section class="card arch">
+    <p class="lbl">{t("infra.arch")}</p>
+    <h3>{t("infra.arch_title")}</h3>
+    <p class="body">{t("infra.arch_body")}</p>
+    <ol class="diagram">
+        <li>
+            <b>{t("infra.node_inet")}</b>
+            <span>HTTPS</span>
+        </li>
+        <li>
+            <b>{t("infra.node_cf")}</b>
+            <span>{t("infra.node_cf_meta")}</span>
+        </li>
+        <li>
+            <b>{t("infra.node_oci")}</b>
+            <span>{t("infra.node_oci_meta")}</span>
+        </li>
+        <li>
+            <b>{t("infra.node_home")}</b>
+            <span>{t("infra.node_home_meta")}</span>
+        </li>
+        <li>
+            <b>{t("infra.node_ts")}</b>
+            <span>OCI ↔ casa</span>
+        </li>
+    </ol>
+    <p class="repo">
+        <span>{t("infra.repo_cf")}</span>
+        <a href={infraRepos.cloudflare} target="_blank" rel="noopener noreferrer"
+            >darylemb/cloudflare ↗</a
+        >
+    </p>
+</section>
+
+<section class="card services">
+    <div class="svc-head">
+        <h3>{t("infra.services")}</h3>
+        <p>{t("infra.services_note")}</p>
+    </div>
+    <ul>
+        {
+            infraServices.map((service) => (
+                <li>
+                    <a
+                        href={service.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span class="host">{service.host}</span>
+                        <span class="desc"
+                            >{
+                                lang === "es"
+                                    ? service.description.es
+                                    : service.description.en
+                            }</span
+                        >
+                        <span class="lock">{t("infra.protected")}</span>
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</section>
+
+<section class="card iac">
+    <div>
+        <p class="lbl">{t("infra.iac_kicker")}</p>
+        <h3>{t("infra.iac_title")}</h3>
+    </div>
+    <div>
+        <p>{t("infra.iac_body")}</p>
+        <ul>
+            <li>{t("infra.iac_vm")}</li>
+            <li>{t("infra.iac_lb")}</li>
+            <li>{t("infra.iac_db")}</li>
+            <li>{t("infra.iac_bastion")}</li>
+            <li>{t("infra.iac_ops")}</li>
+        </ul>
+    </div>
+    <a
+        class="btn repo-btn"
+        href={infraRepos.oci}
+        target="_blank"
+        rel="noopener noreferrer">infra-oci-dmxyz ↗</a
+    >
+</section>
+
+<style>
+    .phead {
+        grid-column: span 12;
+        padding: 28px 8px 0;
+    }
+
+    .phead h2 {
+        font-size: clamp(1.8rem, 3vw, 2.25rem);
+        margin-top: 8px;
+    }
+
+    .phead p:last-child {
+        color: var(--muted);
+        margin-top: 6px;
+    }
+
+    .arch {
+        grid-column: span 4;
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .arch h3,
+    .services h3,
+    .iac h3 {
+        font-size: 26px;
+    }
+
+    .body,
+    .iac p {
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 15px;
+    }
+
+    .diagram {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .diagram li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--bg-primary);
+        font-size: 14px;
+    }
+
+    .diagram span {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .repo {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin-top: auto;
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    .repo a {
+        color: var(--violet);
+        font-weight: 600;
+    }
+
+    .services {
+        grid-column: span 8;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .svc-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+        padding: 24px 28px 16px;
+    }
+
+    .svc-head p {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .services ul {
+        list-style: none;
+    }
+
+    .services a {
+        display: grid;
+        grid-template-columns: minmax(140px, 1.1fr) 1.4fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 28px;
+        border-top: 1px solid var(--line);
+    }
+
+    .services a:hover {
+        background: var(--bg-primary);
+    }
+
+    .host {
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .desc {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .lock {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--violet-chip);
+        background: var(--violet-soft);
+        border-radius: 999px;
+        padding: 6px 10px;
+        white-space: nowrap;
+    }
+
+    .iac {
+        grid-column: span 12;
+        display: grid;
+        grid-template-columns: 1.1fr 1.6fr auto;
+        gap: 32px;
+        align-items: center;
+        padding: 32px;
+    }
+
+    .iac ul {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 24px;
+        margin-top: 12px;
+        font-size: 14px;
+    }
+
+    .iac li::before {
+        content: "▸ ";
+        color: var(--violet);
+    }
+
+    .repo-btn {
+        background: var(--ink);
+        color: var(--bg-primary);
+        white-space: nowrap;
+    }
+
+    :root[data-theme="light"] .repo-btn {
+        background: #11131a;
+        color: #fff;
+    }
+
+    @media (max-width: 960px) {
+        .arch,
+        .services,
+        .iac {
+            grid-column: span 12;
+        }
+
+        .iac {
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        .iac ul {
+            grid-template-columns: 1fr;
+        }
+
+        .svc-head,
+        .services a {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .services a {
+            grid-template-columns: 1fr;
+            gap: 4px;
+        }
+    }
+</style>

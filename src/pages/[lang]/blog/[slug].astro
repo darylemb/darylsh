@@ -1,6 +1,5 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
-import Navbar from "../../../components/Navbar.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { getLangFromUrl } from "../../../i18n/utils";
 import type { Lang } from "../../../lib/seo";
@@ -37,7 +36,6 @@ const { Content } = await post.render();
     publishedTime={post.data.pubDate.toISOString()}
     tags={post.data.tags}
 >
-    <Navbar />
     <main class="post-page container">
         <a href={`/${lang}/blog`} class="back-link">
             ← {lang === "es" ? "Volver al blog" : "Back to blog"}
@@ -74,7 +72,7 @@ const { Content } = await post.render();
 
 <style>
     .post-page {
-        padding: 100px 2rem 4rem;
+        padding: 28px 0 24px;
         max-width: 800px;
         margin: 0 auto;
     }

@@ -1,12 +1,10 @@
 ---
-import Navbar from "../components/Navbar.astro";
 import { getLangFromUrl, useTranslations } from "../i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
 
-<Navbar />
 <main class="container">
     <div class="glass card">
         <div class="icon">🚧</div>

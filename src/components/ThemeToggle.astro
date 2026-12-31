@@ -65,7 +65,6 @@
             update();
         });
 
-        // Keep toggle in sync if system preference changes AND user hasn't chosen
         const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
         mediaQuery.addEventListener("change", () => {
             if (getStoredTheme() === null) {
@@ -86,35 +85,24 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 2.25rem;
-        height: 2.25rem;
+        width: 2.35rem;
+        height: 2.35rem;
         padding: 0;
         background: transparent;
-        border: 1px solid var(--glass-border);
-        border-radius: 9999px;
-        color: var(--text-secondary);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--ink);
         cursor: pointer;
-        transition:
-            color 0.2s ease,
-            border-color 0.2s ease,
-            background-color 0.2s ease;
     }
 
     .theme-toggle:hover {
-        color: var(--text-primary);
-        border-color: var(--accent-primary);
-    }
-
-    .theme-toggle:focus-visible {
-        outline: 2px solid var(--accent-primary);
-        outline-offset: 2px;
+        border-color: var(--violet);
     }
 
     .icon {
         display: none;
     }
 
-    /* Show moon when dark, sun when light. Default (no attribute) = dark. */
     :root[data-theme="dark"] .icon-moon,
     :root:not([data-theme]) .icon-moon {
         display: block;

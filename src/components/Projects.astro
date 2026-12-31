@@ -3,19 +3,16 @@ import { getLangFromUrl, useTranslations } from "../i18n/utils";
 import { getAllProjects, slugifyProjectId } from "../lib/projects";
 
 interface Props {
-    /**
-     * When true, render the section title as an <h1> (use on standalone pages).
-     * When false (default), render as <h2> (use when embedded under another hero with h1).
-     */
     standalone?: boolean;
-    /**
-     * When true, limit to featured projects only (used on the homepage).
-     * Defaults to true — the homepage acts as a showcase, not a full index.
-     */
     featuredOnly?: boolean;
+    variant?: "bento" | "page";
 }
 
-const { standalone = false, featuredOnly = true } = Astro.props;
+const {
+    standalone = false,
+    featuredOnly = true,
+    variant = "page",
+} = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
@@ -27,150 +24,216 @@ const projects = featuredOnly
     : allProjects;
 ---
 
-<section id="projects" class="container">
-    <div class="header">
-        <Tag>{t("projects.title")}</Tag>
-        <p>{t("projects.description")}</p>
-    </div>
-    <div class="grid">
-        {
-            projects.map((project) => (
-                <div class="project-card glass hover-lift">
-                    <div class="tags">
-                        {project.data.tags.map((tag) => (
-                            <span class="tag">
-                                {tag.icon && (
-                                    <img
-                                        src={tag.icon}
-                                        alt={tag.name}
-                                        width="16"
-                                        height="16"
-                                    />
-                                )}
-                                {tag.name}
-                            </span>
-                        ))}
+{
+    variant === "bento" ? (
+        <>
+            <div class="phead">
+                <div>
+                    <Tag>{t("projects.title")}</Tag>
+                    <p>{t("projects.description")}</p>
+                </div>
+                <a class="all" href={`/${lang}/projects`}>
+                    {t("projects.all")} →
+                </a>
+            </div>
+            {projects.map((project, index) => (
+                <a
+                    class:list={["card", "proj", { feature: index === 0 }]}
+                    href={`/${lang}/projects/${slugifyProjectId(project)}`}
+                >
+                    <div class="top">
+                        <span class="n">
+                            {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span class="go" aria-hidden="true">
+                            ↗
+                        </span>
                     </div>
                     <h3>{project.data.title}</h3>
                     <p>{project.data.description}</p>
+                    <div class="chips">
+                        {project.data.tags.map((tag) => (
+                            <span class="chip">{tag.name}</span>
+                        ))}
+                    </div>
+                </a>
+            ))}
+        </>
+    ) : (
+        <section id="projects" class="page-projects">
+            <div class="header">
+                <Tag>{t("projects.title")}</Tag>
+                <p>{t("projects.description")}</p>
+            </div>
+            <div class="grid">
+                {projects.map((project, index) => (
                     <a
+                        class:list={[
+                            "card",
+                            "proj",
+                            { feature: index === 0 && featuredOnly },
+                        ]}
                         href={`/${lang}/projects/${slugifyProjectId(project)}`}
-                        class="link"
                     >
-                        {t("projects.view")} <span>→</span>
+                        <div class="top">
+                            <span class="n">
+                                {String(project.data.order).padStart(2, "0")}
+                            </span>
+                            <span class="go" aria-hidden="true">
+                                ↗
+                            </span>
+                        </div>
+                        <h3>{project.data.title}</h3>
+                        <p>{project.data.description}</p>
+                        <div class="chips">
+                            {project.data.tags.map((tag) => (
+                                <span class="chip">{tag.name}</span>
+                            ))}
+                        </div>
                     </a>
-                </div>
-            ))
-        }
-    </div>
-    {
-        !featuredOnly && projects.length === 0 && (
-            <p class="empty">
-                {lang === "es"
-                    ? "Aún no hay proyectos publicados."
-                    : "No projects published yet."}
-            </p>
-        )
-    }
-</section>
+                ))}
+            </div>
+            {!featuredOnly && projects.length === 0 && (
+                <p class="empty">
+                    {lang === "es"
+                        ? "Aún no hay proyectos publicados."
+                        : "No projects published yet."}
+                </p>
+            )}
+        </section>
+    )
+}
 
 <style>
-    #projects {
-        padding: 100px 2rem;
+    .phead {
+        grid-column: span 12;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        padding: 28px 8px 0;
     }
 
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
+    .phead p,
+    .header p {
+        color: var(--muted);
+        margin-top: 6px;
+    }
+
+    .phead h2,
+    .header h1,
+    .header h2 {
+        font-size: clamp(1.8rem, 3vw, 2.25rem);
+    }
+
+    .all {
+        color: var(--violet);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .page-projects {
+        padding: 12px 0 24px;
     }
 
     .header {
-        margin-bottom: 4rem;
-    }
-
-    h2 {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-    }
-
-    .header p {
-        color: var(--text-secondary);
-        font-size: 1.1rem;
+        margin-bottom: 28px;
     }
 
     .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 2rem;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
     }
 
-    .project-card {
-        padding: 2rem;
-        border-radius: 1.5rem;
+    .proj {
+        grid-column: span 4;
         display: flex;
         flex-direction: column;
+        gap: 16px;
+        min-height: 330px;
+        padding: 32px;
     }
 
-    .tags {
+    .top {
         display: flex;
-        gap: 0.5rem;
-        margin-bottom: 1.5rem;
-        flex-wrap: wrap;
-    }
-
-    .tag {
-        display: inline-flex;
+        justify-content: space-between;
         align-items: center;
-        gap: 0.4rem;
-        font-size: 0.75rem;
-        padding: 0.25rem 0.75rem;
-        border-radius: 99rem;
-        background: var(--glass-border);
-        color: var(--text-secondary);
     }
 
-    .tag img {
-        width: 14px;
-        height: 14px;
-        object-fit: contain;
+    .n {
+        font-family: var(--font-display);
+        font-size: 14px;
+        color: var(--muted);
     }
 
-    h3 {
-        font-size: 1.5rem;
-        margin-bottom: 1rem;
+    .go {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--bg-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
     }
 
-    .project-card p {
-        color: var(--text-secondary);
+    .proj h3 {
+        font-size: 26px;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+    }
+
+    .proj p {
+        color: var(--muted);
+        font-size: 15px;
         line-height: 1.6;
-        margin-bottom: 2rem;
-        flex-grow: 1;
     }
 
-    .link {
-        font-weight: 600;
-        color: var(--accent-primary);
+    .chips {
         display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        text-decoration: none;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: auto;
     }
 
-    .link:hover {
-        text-decoration: underline;
+    .proj.feature {
+        background: var(--violet);
+        color: #fff;
+        border-color: var(--violet);
     }
 
-    .link span {
-        transition: transform 0.2s;
+    .proj.feature .n,
+    .proj.feature p {
+        color: #dcd4ff;
     }
 
-    .link:hover span {
-        transform: translateX(4px);
+    .proj.feature .go {
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+    }
+
+    .proj.feature .chip {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.2);
+        color: #fff;
     }
 
     .empty {
         text-align: center;
-        color: var(--text-secondary);
+        color: var(--muted);
         padding: 3rem 0;
+    }
+
+    @media (max-width: 960px) {
+        .proj {
+            grid-column: span 12;
+            min-height: 0;
+        }
+
+        .phead {
+            flex-direction: column;
+            align-items: flex-start;
+        }
     }
 </style>
