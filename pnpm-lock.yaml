@@ -11,9 +11,12 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.0
         version: 3.7.0
-      '@fontsource-variable/roboto-mono':
-        specifier: ^5.2.8
-        version: 5.2.8
+      '@fontsource-variable/inter':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource/space-grotesk':
+        specifier: ^6.0.2
+        version: 6.0.2
       astro:
         specifier: ^5.16.15
         version: 5.16.15(rollup@4.55.1)(typescript@5.6.3)(yaml@2.9.0)
@@ -430,8 +433,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/roboto-mono@5.2.8':
-    resolution: {integrity: sha512-6M2U3wGIUxYNKRrUoKls8BRRIPDA57T8J0agqwyDkiEHrLEEAqptsxcUl3eTm6tnRNEn6yEm4pCefvtnujebDA==}
+  '@fontsource-variable/inter@6.0.2':
+    resolution: {integrity: sha512-uAlj+iKhhJb1UCISBoaEvsUrZXHK/ku2MP63EB9jTkODXic6Huob0PSAkXhWLuGEN7Ug5lpjDtGF/T56ku3tNA==}
+
+  '@fontsource/space-grotesk@6.0.2':
+    resolution: {integrity: sha512-8gK8Ap75z//mHyxKNRoMByYel89sJ421bC9p1PDShgcqIWnrtr3PoSZOVSxVL/2OMxNBskpc5UR4D7EzWCTWgQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3469,7 +3475,9 @@ snapshots:
 
   '@exodus/bytes@1.15.1': {}
 
-  '@fontsource-variable/roboto-mono@5.2.8': {}
+  '@fontsource-variable/inter@6.0.2': {}
+
+  '@fontsource/space-grotesk@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

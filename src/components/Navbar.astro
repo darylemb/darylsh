@@ -6,38 +6,67 @@ import ThemeToggle from "./ThemeToggle.astro";
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
+const homeHref = getRelativeLocaleUrl(lang, "");
 const navLinks = [
-    { href: getRelativeLocaleUrl(lang, "about"), label: t("nav.about") },
-    { href: getRelativeLocaleUrl(lang, "projects"), label: t("nav.projects") },
-    { href: getRelativeLocaleUrl(lang, "resume"), label: t("nav.resume") },
-    { href: getRelativeLocaleUrl(lang, "blog"), label: t("nav.blog") },
+    { href: homeHref, label: t("nav.home"), match: `/${lang}` },
+    { href: getRelativeLocaleUrl(lang, "about"), label: t("nav.about"), match: `/${lang}/about` },
+    { href: getRelativeLocaleUrl(lang, "projects"), label: t("nav.projects"), match: `/${lang}/projects` },
+    { href: getRelativeLocaleUrl(lang, "resume"), label: t("nav.resume"), match: `/${lang}/resume` },
+    { href: getRelativeLocaleUrl(lang, "blog"), label: t("nav.blog"), match: `/${lang}/blog` },
 ];
 
 const toggleLang = lang === "es" ? "en" : "es";
 const toggleLabel = lang === "es" ? "EN" : "ES";
 const currentPath = Astro.url.pathname.replace(/^\/(es|en)\/?/, "");
 const toggleHref = getRelativeLocaleUrl(toggleLang, currentPath);
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+function isActive(match: string) {
+    const normalized = match.replace(/\/$/, "");
+    if (normalized === `/${lang}`) {
+        return path === `/${lang}` || path === `/${lang}/`;
+    }
+    return path === normalized || path.startsWith(`${normalized}/`);
+}
 ---
 
-<nav class="glass" id="main-nav">
-    <div class="container">
-        <a href={getRelativeLocaleUrl(lang, "")} class="logo">Daryl</a>
+<nav class="site-nav" id="main-nav">
+    <a href={homeHref} class="brand">
+        <span class="logo" aria-hidden="true">D</span>
+        Daryl Mendoza
+    </a>
 
-        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu">
-            <span class="bar"></span>
-            <span class="bar"></span>
-            <span class="bar"></span>
-        </button>
+    <button
+        class="menu-toggle"
+        id="menu-toggle"
+        type="button"
+        aria-label={lang === "es" ? "Abrir menú" : "Open menu"}
+        aria-expanded="false"
+        aria-controls="nav-links"
+    >
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    </button>
 
-        <div class="links" id="nav-links">
-            {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
-            <div class="nav-extra">
-                <a href={toggleHref} class="lang-toggle">{toggleLabel}</a>
-                <ThemeToggle />
-                <a href={getRelativeLocaleUrl(lang, "contact")} class="btn"
-                    >{t("nav.contact")}</a
+    <div class="links" id="nav-links">
+        {
+            navLinks.map((link) => (
+                <a
+                    href={link.href}
+                    class:list={[{ on: isActive(link.match) }]}
+                    aria-current={isActive(link.match) ? "page" : undefined}
                 >
-            </div>
+                    {link.label}
+                </a>
+            ))
+        }
+        <div class="nav-extra">
+            <a href={toggleHref} class="pill">{toggleLabel}</a>
+            <ThemeToggle />
+            <a href={getRelativeLocaleUrl(lang, "contact")} class="cta"
+                >{t("nav.contact")}</a
+            >
         </div>
     </div>
 </nav>
@@ -48,89 +77,96 @@ const toggleHref = getRelativeLocaleUrl(toggleLang, currentPath);
     const links = document.querySelectorAll(".links a");
 
     toggle?.addEventListener("click", () => {
-        nav?.classList.toggle("nav-open");
+        const open = nav?.classList.toggle("nav-open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
     });
 
-    // Close menu when a link is clicked
     links.forEach((link) => {
         link.addEventListener("click", () => {
             nav?.classList.remove("nav-open");
+            toggle?.setAttribute("aria-expanded", "false");
         });
     });
 </script>
 
 <style>
-    nav {
-        position: fixed;
-        top: 1.5rem;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 90%;
-        max-width: 1200px;
-        z-index: 1000;
-        border-radius: 99rem;
-        padding: 0.75rem 1.5rem;
-        transition: all 0.3s ease;
-    }
-
-    .container {
+    .site-nav {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 14px 16px 14px 24px;
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 12px;
+        z-index: 20;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 20px;
+        z-index: 2;
     }
 
     .logo {
-        font-family: "Roboto Mono Variable", monospace;
-        font-weight: 700;
-        font-size: 1.5rem;
-        background: linear-gradient(
-            135deg,
-            var(--accent-primary),
-            var(--accent-secondary)
-        );
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        z-index: 1001;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #11131a;
+        color: #c8f54e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
     }
 
     .links {
         display: flex;
-        gap: 2rem;
+        gap: 6px;
         align-items: center;
+        font-size: 15px;
+        color: var(--muted);
+    }
+
+    .links a {
+        padding: 9px 14px;
+        border-radius: 12px;
+    }
+
+    .links a.on {
+        background: var(--bg-primary);
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+    .pill {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 12px !important;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink) !important;
+    }
+
+    .cta {
+        background: var(--violet) !important;
+        color: #fff !important;
+        font-weight: 600;
+        padding: 10px 18px !important;
     }
 
     .nav-extra {
         display: flex;
         align-items: center;
-        gap: 1.5rem;
-    }
-
-    .links a {
-        font-size: 0.9rem;
-        font-weight: 500;
-        color: var(--text-secondary);
-        transition: color 0.2s;
-    }
-
-    .links a:hover {
-        color: var(--text-primary);
-    }
-
-    .lang-toggle {
-        background: var(--glass-border);
-        padding: 0.25rem 0.6rem;
-        border-radius: 0.5rem;
-        font-size: 0.75rem !important;
-        font-weight: 700 !important;
-        color: var(--text-primary) !important;
-    }
-
-    .btn {
-        background: var(--text-primary);
-        color: var(--bg-primary) !important;
-        padding: 0.5rem 1.25rem;
-        border-radius: 99rem;
-        font-weight: 600 !important;
+        gap: 8px;
+        margin-left: 6px;
     }
 
     .menu-toggle {
@@ -140,87 +176,46 @@ const toggleHref = getRelativeLocaleUrl(toggleLang, currentPath);
         background: none;
         border: none;
         cursor: pointer;
-        padding: 5px;
-        z-index: 1001;
+        padding: 8px;
+        z-index: 2;
     }
 
     .bar {
-        width: 24px;
+        width: 22px;
         height: 2px;
-        background: var(--text-primary);
-        transition: all 0.3s ease;
+        background: var(--ink);
         border-radius: 2px;
     }
 
-    @media (max-width: 768px) {
-        nav {
-            border-radius: 2rem;
-        }
-
-        nav.nav-open {
-            border-radius: 1.5rem;
-        }
-
-        .nav-open .container {
-            flex-direction: column;
-            align-items: center;
-            gap: 1.5rem;
+    @media (max-width: 960px) {
+        .site-nav {
+            flex-wrap: wrap;
+            padding: 12px 14px;
         }
 
         .menu-toggle {
             display: flex;
-            order: 2;
-        }
-
-        .logo {
-            order: 1;
-        }
-
-        .nav-open .bar:nth-child(1) {
-            transform: translateY(8px) rotate(45deg);
-        }
-        .nav-open .bar:nth-child(2) {
-            opacity: 0;
-        }
-        .nav-open .bar:nth-child(3) {
-            transform: translateY(-8px) rotate(-45deg);
         }
 
         .links {
             display: none;
             width: 100%;
             flex-direction: column;
-            padding-top: 1.5rem;
-            gap: 1.25rem;
-            text-align: center;
-            border-top: 1px solid var(--glass-border);
-            order: 3;
+            align-items: stretch;
+            padding-top: 8px;
         }
 
         .nav-open .links {
             display: flex;
-            animation: fadeIn 0.3s ease forwards;
         }
 
         .nav-extra {
-            flex-direction: column;
-            width: 100%;
-            gap: 1.25rem;
+            margin-left: 0;
+            flex-wrap: wrap;
         }
 
-        .btn {
+        .cta {
             width: 100%;
-        }
-    }
-
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(-10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
         }
     }
 </style>

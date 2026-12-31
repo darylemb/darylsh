@@ -96,8 +96,8 @@ test.describe('dark mode toggle', () => {
         const bg = await page.evaluate(
             () => getComputedStyle(document.documentElement).backgroundColor,
         );
-        // --bg-primary for light is #f8fafc → rgb(248, 250, 252)
-        expect(bg).toBe('rgb(248, 250, 252)');
+        // --bg-primary for light is #f3f4f8 → rgb(243, 244, 248)
+        expect(bg).toBe('rgb(243, 244, 248)');
     });
 
     test('no flash of incorrect theme on first paint', async ({ page }) => {

@@ -7,15 +7,15 @@ This is my professional portfolio, built with **Astro 5.0** and designed to show
 - **🌎 Native Bilingual Support**: Implemented using Astro's official i18n system, supporting English and Spanish with automatic browser language detection.
 - **📊 GitHub Integration**: Real-time fetching of profile metrics (repositories, followers, gists) via the GitHub API.
 - **📝 Technical Blog**: Content system managed through Astro `Content Collections` to share articles about DevOps and infrastructure.
-- **✨ Premium Design**: Modern "Glassmorphism" aesthetic with **Roboto Mono** typography for a technical and professional (DevOps-focused) look.
+- **✨ Bento portfolio**: Light gray canvas, rounded cards, violet and lime accents, with Space Grotesk headings and Inter body text.
 - **⚡ Peak Performance**: Static Site Generation (SSG) for instant load times and SEO optimization.
 
 ## 🛠️ Tech Stack
 
 - **Core**: [Astro 5.16.7+](https://astro.build/)
 - **Language**: TypeScript
-- **Styling**: Vanilla CSS with a design system based on CSS variables and blur effects.
-- **Fonts**: Roboto Mono (via Google Fonts).
+- **Styling**: Vanilla CSS with a bento design system based on CSS variables, light/dark themes, and rounded cards.
+- **Fonts**: Space Grotesk and Inter (self-hosted via Fontsource).
 - **Deployment**: Optimized for [Cloudflare Pages](https://pages.cloudflare.com/).
 
 ## 📁 Project Structure

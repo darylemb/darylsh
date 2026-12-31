@@ -33,7 +33,7 @@ test('404 for non-existent project slug', async ({ page }) => {
 
 test('ES project detail link appears on /es/projects index', async ({ page }) => {
     await page.goto('/es/projects');
-    const link = page.locator('a.link').first();
+    const link = page.locator('a.proj').first();
     await expect(link).toBeVisible();
     const href = await link.getAttribute('href');
     // Project detail URLs come from getAllProjects (collection),

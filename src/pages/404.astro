@@ -1,6 +1,5 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Navbar from "../components/Navbar.astro";
 import { getLangFromUrl, useTranslations } from "../i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
@@ -8,9 +7,8 @@ const t = useTranslations(lang);
 ---
 
 <Layout title={`${t("404.title")} | Daryl`}>
-    <Navbar />
     <main class="container">
-        <div class="glass card">
+        <div class="card box">
             <h1>404</h1>
             <h2>{t("404.title")}</h2>
             <p>{t("404.description")}</p>
@@ -21,16 +19,15 @@ const t = useTranslations(lang);
 
 <style>
     .container {
-        height: 100vh;
+        min-height: 60vh;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 2rem;
+        padding: 2rem 0;
     }
 
-    .card {
+    .box {
         padding: 4rem;
-        border-radius: 2rem;
         text-align: center;
         max-width: 500px;
     }
@@ -38,13 +35,7 @@ const t = useTranslations(lang);
     h1 {
         font-size: 6rem;
         margin: 0;
-        background: linear-gradient(
-            135deg,
-            var(--accent-primary),
-            var(--accent-secondary)
-        );
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: var(--violet);
     }
 
     h2 {
@@ -58,10 +49,10 @@ const t = useTranslations(lang);
     }
 
     .btn {
-        background: var(--text-primary);
+        background: var(--ink);
         color: var(--bg-primary);
         padding: 0.75rem 2rem;
-        border-radius: 0.75rem;
+        border-radius: 14px;
         font-weight: 600;
         display: inline-block;
     }

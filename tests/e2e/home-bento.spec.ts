@@ -1,0 +1,56 @@
+import { test, expect } from '@playwright/test';
+
+const EMPLOYERS = ['Grid Dynamics', 'Globant', 'Grupo Salinas', 'IPCom'];
+const SERVICES = [
+    'argo',
+    'grafana',
+    'prom',
+    'uptime',
+    'coolify',
+    'gitea',
+    'chat',
+    'code',
+    'coffee-bot',
+    'actual',
+];
+
+for (const lang of ['es', 'en'] as const) {
+    test(`${lang} home shows bento sections and live infra`, async ({ page }) => {
+        await page.goto(`/${lang}/`);
+        await expect(page.locator('h1')).toHaveCount(1);
+        await expect(page.getByRole('heading', { name: /Daryl/i }).first()).toBeVisible();
+        await expect(
+            page.getByRole('heading', {
+                name: lang === 'es' ? 'Mi infraestructura, en vivo' : 'My infrastructure, live',
+            }),
+        ).toBeVisible();
+
+        for (const name of SERVICES) {
+            const link = page.locator(`a[href="https://${name}.daryl.sh"]`);
+            await expect(link).toBeVisible();
+            await expect(link).toContainText(
+                lang === 'es' ? 'Requiere acceso' : 'Requires access',
+            );
+        }
+
+        await expect(page.locator('a[href="https://llm.daryl.sh"]')).toHaveCount(0);
+        await expect(
+            page.locator('a[href="https://github.com/darylemb/cloudflare"]'),
+        ).toBeVisible();
+        await expect(
+            page.locator('a[href="https://github.com/darylemb/infra-oci-dmxyz"]'),
+        ).toBeVisible();
+    });
+
+    test(`${lang} public pages omit employer names`, async ({ page }) => {
+        for (const path of [`/${lang}/`, `/${lang}/about`, `/${lang}/resume`]) {
+            await page.goto(path);
+            const body = await page.locator('body').innerText();
+            for (const employer of EMPLOYERS) {
+                expect(body, `${path} should not mention ${employer}`).not.toContain(
+                    employer,
+                );
+            }
+        }
+    });
+}

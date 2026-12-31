@@ -6,7 +6,7 @@ const t = useTranslations(lang);
 
 const stack = [
     {
-        category: lang === "es" ? "Cloud & Infraestructura" : "Cloud & Infra",
+        category: t("tools.cloud"),
         tools: [
             { name: "AWS", icon: "/tech-logos/aws.svg" },
             { name: "GCP", icon: "/tech-logos/gcp.svg" },
@@ -16,7 +16,7 @@ const stack = [
         ],
     },
     {
-        category: "CI/CD & Automation",
+        category: t("tools.cicd"),
         tools: [
             { name: "Jenkins", icon: "/tech-logos/jenkins.svg" },
             { name: "GitHub Actions", icon: "/tech-logos/github-actions.svg" },
@@ -25,7 +25,7 @@ const stack = [
         ],
     },
     {
-        category: lang === "es" ? "Lenguajes & Dev" : "Languages & Dev",
+        category: t("tools.lang"),
         tools: [
             { name: "Python", icon: "/tech-logos/python.svg" },
             { name: "Java", icon: "/tech-logos/java.svg" },
@@ -36,103 +36,80 @@ const stack = [
 ];
 ---
 
-<section class="tech-stack container">
-    <div class="header">
-        <h2>{t("tools.title")}</h2>
-        <p>{t("tools.subtitle")}</p>
-    </div>
-    <div class="categories">
-        {
-            stack.map((cat) => (
-                <div class="category-card glass">
-                    <h3>{cat.category}</h3>
-                    <div class="tool-grid">
-                        {cat.tools.map((tool) => (
-                            <div class="tool-item hover-lift">
-                                <img class="icon" src={tool.icon} alt={tool.name} width="32" height="32" />
-                                <span class="name">{tool.name}</span>
-                            </div>
-                        ))}
-                    </div>
+<section class="card stack">
+    <p class="lbl">{t("tools.title")}</p>
+    <h2>{t("tools.heading")}</h2>
+    {
+        stack.map((cat) => (
+            <div class="sgroup">
+                <h3>{cat.category}</h3>
+                <div class="icons">
+                    {cat.tools.map((tool) => (
+                        <span class="ic">
+                            <img
+                                src={tool.icon}
+                                alt=""
+                                width="22"
+                                height="22"
+                            />
+                            {tool.name}
+                        </span>
+                    ))}
                 </div>
-            ))
-        }
-    </div>
+            </div>
+        ))
+    }
 </section>
 
 <style>
-    .tech-stack {
-        padding: 80px 2rem;
-    }
-
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
-    }
-
-    .header {
-        text-align: center;
-        margin-bottom: 4rem;
+    .stack {
+        grid-column: span 5;
+        padding: 32px;
     }
 
     h2 {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
+        font-size: 30px;
+        margin-top: 8px;
     }
 
-    .header p {
-        color: var(--text-secondary);
-    }
-
-    .categories {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 2rem;
-    }
-
-    .category-card {
-        padding: 2.5rem;
-        border-radius: 2rem;
+    .sgroup {
+        margin-top: 18px;
     }
 
     h3 {
-        font-size: 1.25rem;
-        margin-bottom: 2rem;
-        color: var(--accent-primary);
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-family: var(--font-body);
+        letter-spacing: 0;
     }
 
-    .tool-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-        gap: 1.5rem;
-    }
-
-    .tool-item {
+    .icons {
         display: flex;
-        flex-direction: column;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .ic {
+        display: flex;
         align-items: center;
-        gap: 0.75rem;
-        padding: 1rem;
-        background: var(--glass-border);
-        border-radius: 1rem;
-        transition: background 0.2s;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: var(--bg-primary);
+        font-size: 14px;
     }
 
-    .tool-item:hover {
-        background: rgba(255, 255, 255, 0.1);
-    }
-
-    .icon {
-        width: 32px;
-        height: 32px;
+    .ic img {
+        width: 22px;
+        height: 22px;
         object-fit: contain;
+        display: block;
     }
 
-    .name {
-        font-size: 0.85rem;
-        font-weight: 500;
-        color: var(--text-secondary);
+    @media (max-width: 960px) {
+        .stack {
+            grid-column: span 12;
+        }
     }
 </style>

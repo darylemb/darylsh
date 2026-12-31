@@ -1,0 +1,52 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<section class="card contact">
+    <div>
+        <p class="lbl">{t("contact.title")}</p>
+        <h2>{t("contact.home")}</h2>
+    </div>
+    <a class="btn" href={`/${lang}/contact`}>{t("contact.send")} →</a>
+</section>
+
+<style>
+    .contact {
+        grid-column: span 4;
+        background: var(--lime);
+        border-color: var(--lime);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 32px;
+        color: #11131a;
+        min-height: 240px;
+    }
+
+    .lbl {
+        color: #3d4a12;
+    }
+
+    h2 {
+        font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+        line-height: 1.1;
+        margin-top: 10px;
+        color: #11131a;
+    }
+
+    .btn {
+        background: #11131a;
+        color: #fff;
+        align-self: flex-start;
+        margin-top: 24px;
+    }
+
+    @media (max-width: 960px) {
+        .contact {
+            grid-column: span 12;
+        }
+    }
+</style>

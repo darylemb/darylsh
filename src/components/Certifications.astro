@@ -1,0 +1,60 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+import { certifications } from "../lib/experience";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<section class="card cert">
+    <p class="lbl">{t("certs.kicker")}</p>
+    {
+        certifications.map((cert) => (
+            <div class="row">
+                <span class="m">{cert.short}</span>
+                {cert.name}
+            </div>
+        ))
+    }
+</section>
+
+<style>
+    .cert {
+        grid-column: span 4;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 32px;
+    }
+
+    .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 14px;
+        border-radius: 14px;
+        background: var(--bg-primary);
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .m {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--lime);
+        color: #11131a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 13px;
+        flex: 0 0 auto;
+    }
+
+    @media (max-width: 960px) {
+        .cert {
+            grid-column: span 12;
+        }
+    }
+</style>

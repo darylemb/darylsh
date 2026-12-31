@@ -5,17 +5,17 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
 
-<section id="hero" class="container">
-    <div class="content">
-        <span class="badge glass">{t("hero.badge")}</span>
-        <h1>{t("hero.title")}<span class="gradient-text">Daryl</span></h1>
-        <h2>{t("hero.subtitle")}</h2>
-        <p>{t("hero.description")}</p>
+<section id="hero" class="card hero">
+    <p class="badge"><i></i>{t("hero.badge")}</p>
+    <div>
+        <h1>{t("hero.title")}<span>Daryl</span></h1>
+        <p class="role">{t("hero.subtitle")}</p>
+        <p class="desc">{t("hero.description")}</p>
         <div class="actions">
-            <a href={`/${lang}/projects`} class="btn-primary"
-                >{t("hero.cta_projects")}</a
+            <a href={`/${lang}/projects`} class="btn primary"
+                >{t("hero.cta_projects")} →</a
             >
-            <a href={`/${lang}/about`} class="btn-secondary"
+            <a href={`/${lang}/about`} class="btn secondary"
                 >{t("hero.cta_more")}</a
             >
         </div>
@@ -23,100 +23,133 @@ const t = useTranslations(lang);
 </section>
 
 <style>
-    #hero {
-        min-height: 80vh;
+    .hero {
+        grid-column: span 8;
+        background: var(--hero);
+        color: var(--hero-text);
+        position: relative;
+        overflow: hidden;
+        padding: 48px;
+        min-height: 520px;
         display: flex;
-        align-items: center;
-        padding-top: 120px;
+        flex-direction: column;
+        justify-content: space-between;
+        border-color: transparent;
     }
 
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 2rem;
+    .hero::after {
+        content: "";
+        position: absolute;
+        right: -120px;
+        top: -140px;
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle,
+            rgba(109, 74, 255, 0.55),
+            rgba(109, 74, 255, 0) 70%
+        );
+        pointer-events: none;
     }
 
-    .content {
-        max-width: 800px;
+    .hero::before {
+        content: "";
+        position: absolute;
+        left: 40%;
+        bottom: -220px;
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle,
+            rgba(200, 245, 78, 0.22),
+            rgba(200, 245, 78, 0) 70%
+        );
+        pointer-events: none;
     }
 
     .badge {
-        display: inline-block;
-        padding: 0.5rem 1rem;
-        border-radius: 2rem;
-        font-size: 0.8rem;
-        font-weight: 500;
-        color: var(--accent-primary);
-        margin-bottom: 2rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(200, 245, 78, 0.14);
+        color: var(--lime);
+        border: 1px solid rgba(200, 245, 78, 0.35);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        align-self: flex-start;
+        position: relative;
+        z-index: 1;
+    }
+
+    .badge i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lime);
+        display: block;
     }
 
     h1 {
-        font-size: clamp(3rem, 8vw, 5rem);
-        line-height: 1.1;
-        margin-bottom: 1.5rem;
+        font-size: clamp(2.6rem, 6vw, 5.25rem);
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+        margin-top: 28px;
+        position: relative;
+        z-index: 1;
+        color: #fff;
     }
 
-    .gradient-text {
-        background: linear-gradient(
-            135deg,
-            var(--accent-primary),
-            var(--accent-secondary)
-        );
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+    h1 span {
+        color: var(--lime);
     }
 
-    h2 {
-        font-size: clamp(1.5rem, 4vw, 2.5rem);
-        color: var(--text-secondary);
-        margin-bottom: 2rem;
-        font-weight: 500;
+    .role {
+        font-family: var(--font-display);
+        font-size: clamp(1.15rem, 2vw, 1.75rem);
+        color: #b9bdd0;
+        margin-top: 14px;
+        position: relative;
+        z-index: 1;
     }
 
-    p {
-        font-size: clamp(1.1rem, 2vw, 1.25rem);
-        color: var(--text-secondary);
+    .desc {
+        font-size: 1.05rem;
         line-height: 1.6;
-        margin-bottom: 3rem;
+        color: var(--hero-muted);
         max-width: 600px;
+        margin-top: 18px;
+        position: relative;
+        z-index: 1;
     }
 
     .actions {
         display: flex;
-        gap: 1.5rem;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 32px;
+        position: relative;
+        z-index: 1;
     }
 
-    .btn-primary {
-        background: linear-gradient(
-            135deg,
-            var(--accent-primary),
-            var(--accent-secondary)
-        );
-        padding: 1rem 2rem;
-        border-radius: 0.75rem;
-        font-weight: 600;
-        transition: opacity 0.2s;
+    .primary {
+        background: var(--lime);
+        color: #11131a;
     }
 
-    .btn-primary:hover {
-        opacity: 0.9;
+    .secondary {
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #fff;
     }
 
-    .btn-secondary {
-        border: 1px solid var(--glass-border);
-        padding: 1rem 2rem;
-        border-radius: 0.75rem;
-        font-weight: 600;
-        transition: background 0.2s;
-    }
-
-    .btn-secondary:hover {
-        background: var(--glass-bg);
-    }
-
-    @media (max-width: 768px) {
-        .actions {
-            flex-direction: column;
+    @media (max-width: 960px) {
+        .hero {
+            grid-column: span 12;
+            min-height: 0;
+            padding: 32px 24px;
         }
     }
 </style>

@@ -1,6 +1,5 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
 import ProjectsGrid from "../../components/Projects.astro";
 import { getLangFromUrl, useTranslations } from "../../i18n/utils";
 
@@ -19,8 +18,7 @@ const t = useTranslations(lang);
             : "DevOps projects: self-hosted Kubernetes, CI/CD with GitHub Actions, multi-cloud AWS/GCP deployments, and Cloudflare."
     }
 >
-    <Navbar />
-    <main style="padding-top: 100px;">
+    <main>
         <ProjectsGrid standalone featuredOnly={false} />
     </main>
 </Layout>

@@ -66,5 +66,12 @@ describe('i18n utilities', () => {
         it('should return correct translation for nav.about EN', () => {
             expect(tEn('nav.about')).toBe('About');
         });
+
+        it('should return infra titles in both languages', () => {
+            expect(tEs('infra.title')).toBe('Mi infraestructura, en vivo');
+            expect(tEn('infra.title')).toBe('My infrastructure, live');
+            expect(tEs('infra.protected')).toBe('Requiere acceso');
+            expect(tEn('infra.protected')).toBe('Requires access');
+        });
     });
 });
