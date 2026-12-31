@@ -8,6 +8,14 @@ Produces 5 images:
   - public/og/en/default.png  1200x630   English fallback
   - public/og/avatar.jpg      400x400    JSON-LD Person photo
 
+The avatar is Daryl's GitHub profile photo, hosted locally so the site
+CSP (`img-src 'self' data:`) can load it. Download the source with:
+
+  curl -fsSL -o /tmp/github-avatar.jpg \\
+    "https://avatars.githubusercontent.com/u/58637116?v=4&s=460"
+
+then run this script. OG cards composite that photo into the glass circle.
+
 Design: matches site glassmorphism theme (dark slate background,
 cyan/violet accent gradient, monospace typography).
 
@@ -17,11 +25,17 @@ Usage: python3 scripts/gen-og-images.py
 import os
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OG_DIR = REPO_ROOT / "public" / "og"
-FONT_PATH = "/tmp/RobotoMono.ttf"
+AVATAR_PATH = OG_DIR / "avatar.jpg"
+FONT_CANDIDATES = (
+    "/tmp/RobotoMono.ttf",
+    "/usr/share/fonts/truetype/macos/JetBrainsMono-Regular.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf",
+)
 
 # Theme colors (slate dark theme, matching site CSS)
 BG_TOP = (15, 23, 42)          # slate-900
@@ -32,8 +46,18 @@ TEXT_PRIMARY = (248, 250, 252) # slate-50
 TEXT_SECONDARY = (148, 163, 184)  # slate-400
 
 
+def resolve_font_path() -> str:
+    for candidate in FONT_CANDIDATES:
+        if Path(candidate).is_file():
+            return candidate
+    raise FileNotFoundError(
+        "No monospace font found. Install Roboto Mono at /tmp/RobotoMono.ttf "
+        "or a system mono font (JetBrains Mono / DejaVu Sans Mono)."
+    )
+
+
 def load_font(size: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(FONT_PATH, size)
+    return ImageFont.truetype(resolve_font_path(), size)
 
 
 def draw_gradient_bg(img: Image.Image) -> None:
@@ -72,19 +96,24 @@ def draw_glass_circle(img: Image.Image, cx: int, cy: int, r: int) -> None:
     )
 
 
-def draw_avatar_monogram(img: Image.Image, cx: int, cy: int) -> None:
-    """Stylized 'DM' monogram on the avatar circle."""
-    draw = ImageDraw.Draw(img)
-    font_big = load_font(160)
-    text = "DM"
-    bbox = draw.textbbox((0, 0), text, font=font_big)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    draw.text(
-        (cx - tw // 2 - bbox[0], cy - th // 2 - bbox[1]),
-        text,
-        font=font_big,
-        fill=TEXT_PRIMARY,
-    )
+def load_avatar_photo() -> Image.Image:
+    if not AVATAR_PATH.is_file():
+        raise FileNotFoundError(
+            f"Missing {AVATAR_PATH.relative_to(REPO_ROOT)}. "
+            "Save the GitHub profile photo there before generating OG images."
+        )
+    return Image.open(AVATAR_PATH).convert("RGB")
+
+
+def paste_avatar_photo(img: Image.Image, cx: int, cy: int, r: int) -> None:
+    """Paste the real profile photo into the glass avatar circle."""
+    inner = r - 8
+    size = inner * 2
+    photo = load_avatar_photo().resize((size, size), Image.Resampling.LANCZOS)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse((1, 1, size - 2, size - 2), fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(0.6))
+    img.paste(photo, (cx - inner, cy - inner), mask)
 
 
 def draw_title(img: Image.Image, title: str, y: int) -> int:
@@ -140,7 +169,7 @@ def make_og_image(
 
     # Avatar circle top-right
     draw_glass_circle(img, 1010, 180, 130)
-    draw_avatar_monogram(img, 1010, 180)
+    paste_avatar_photo(img, 1010, 180, 130)
 
     # Title block
     y = 200
@@ -159,12 +188,11 @@ def make_og_image(
 
 
 def make_avatar(out_path: Path) -> None:
-    """Render 400x400 avatar (square, JPEG)."""
-    img = Image.new("RGB", (400, 400), BG_TOP)
-    draw_gradient_bg(img)
-    draw_glass_circle(img, 200, 200, 160)
-    draw_avatar_monogram(img, 200, 200)
-    img.save(out_path, "JPEG", quality=88, optimize=True)
+    """Write a 400x400 optimized JPEG of the GitHub profile photo."""
+    img = load_avatar_photo()
+    if img.size != (400, 400):
+        img = img.resize((400, 400), Image.Resampling.LANCZOS)
+    img.save(out_path, "JPEG", quality=85, optimize=True, progressive=True)
     size_kb = os.path.getsize(out_path) / 1024
     print(f"  -> {out_path.relative_to(REPO_ROOT)} ({size_kb:.1f} KB)")
 
@@ -175,6 +203,9 @@ def main() -> None:
     (OG_DIR / "en").mkdir(exist_ok=True)
 
     print("Generating OG images...")
+
+    # Avatar first so OG cards can composite the real photo.
+    make_avatar(AVATAR_PATH)
 
     # ES home
     make_og_image(
@@ -207,9 +238,6 @@ def main() -> None:
         tagline="DevOps / SRE Engineer in Mexico City",
         accent_color=ACCENT_VIOLET,
     )
-
-    # Avatar (JSON-LD Person photo)
-    make_avatar(OG_DIR / "avatar.jpg")
 
     print("Done.")
 

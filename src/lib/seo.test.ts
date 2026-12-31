@@ -125,6 +125,7 @@ describe("buildJsonLd", () => {
     expect(person.name).toBe(SITE.name);
     expect(person.jobTitle).toBeDefined();
     expect(person.url).toBe(SITE.siteUrl);
+    expect(person.image).toBe("https://daryl.sh/og/avatar.jpg");
     expect(person.knowsAbout as string[]).toEqual(expect.arrayContaining([...SITE.knowsAbout]));
     expect(person.sameAs).toEqual(expect.arrayContaining([SITE.github, SITE.linkedin]));
     const credentials = person.hasCredential as Array<Record<string, unknown>>;

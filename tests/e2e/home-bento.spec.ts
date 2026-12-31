@@ -46,10 +46,29 @@ for (const lang of ['es', 'en'] as const) {
             'Google Cloud: Professional Cloud DevOps Engineer',
         );
         await expect(page.locator('.profile .chips')).toContainText('GCP PCDOE');
+
+        const avatar = page.locator('.profile img');
+        await expect(avatar).toHaveAttribute('src', '/og/avatar.jpg');
+        await expect(avatar).toHaveAttribute('width', '84');
+        await expect(avatar).toHaveAttribute('height', '84');
+        await expect(avatar).toHaveAttribute(
+            'alt',
+            lang === 'es' ? 'Foto de Daryl Mendoza' : 'Photo of Daryl Mendoza',
+        );
+        await expect
+            .poll(async () => avatar.evaluate((img: HTMLImageElement) => img.naturalWidth))
+            .toBeGreaterThan(0);
+    });
+
+    test(`${lang} home JSON-LD Person image is the local avatar`, async ({ page }) => {
+        await page.goto(`/${lang}/`);
+        const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+        expect(jsonLd).toContain('https://daryl.sh/og/avatar.jpg');
+        expect(jsonLd).not.toContain('avatars.githubusercontent.com');
     });
 
     test(`${lang} resume lists four certifications`, async ({ page }) => {
-        await page.goto(`/${lang}/resume`);
+        await page.goto(`/${lang}/resume/`);
         const items = page
             .locator('.skill-box')
             .filter({
