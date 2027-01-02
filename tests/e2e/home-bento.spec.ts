@@ -1,18 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 const EMPLOYERS = ['Grid Dynamics', 'Globant', 'Grupo Salinas', 'IPCom'];
-const SERVICES = [
-    'argo',
-    'grafana',
-    'prom',
-    'uptime',
-    'coolify',
-    'gitea',
-    'chat',
-    'code',
-    'coffee-bot',
-    'actual',
-];
+const SERVICES = ['argo', 'grafana', 'gitea', 'code', 'actual'];
+const REMOVED_SERVICES = ['chat', 'prom', 'uptime', 'coolify', 'llm', 'coffee-bot'];
 
 for (const lang of ['es', 'en'] as const) {
     test(`${lang} home shows bento sections and live infra`, async ({ page }) => {
@@ -27,18 +17,29 @@ for (const lang of ['es', 'en'] as const) {
 
         const services = page.locator('details.svc-list');
         await expect(services).toBeVisible();
+        await expect(services.locator('summary')).toHaveText(
+            lang === 'es'
+                ? 'Ver los 5 servicios protegidos'
+                : 'Show the 5 protected services',
+        );
         await services.locator('summary').click();
+        await expect(services.locator('li')).toHaveCount(SERVICES.length);
         for (const name of SERVICES) {
             await expect(services).toContainText(`${name}.daryl.sh`);
             await expect(
                 page.locator(`a[href="https://${name}.daryl.sh"]`),
             ).toHaveCount(0);
         }
+        for (const name of REMOVED_SERVICES) {
+            await expect(services).not.toContainText(`${name}.daryl.sh`);
+            await expect(
+                page.locator(`a[href="https://${name}.daryl.sh"]`),
+            ).toHaveCount(0);
+        }
+        await expect(page.locator('body')).not.toContainText(/coffee-bot|Coffee bot/i);
         await expect(services).toContainText(
             lang === 'es' ? 'Requiere acceso' : 'Requires access',
         );
-
-        await expect(page.locator('a[href="https://llm.daryl.sh"]')).toHaveCount(0);
         await expect(
             page.locator('a[href="https://github.com/darylemb/cloudflare"]'),
         ).toBeVisible();
