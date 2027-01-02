@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import PageBlog from "../../components/PageBlog.astro";
 import { getLangFromUrl } from "../../i18n/utils";
+import { sectionTitle } from "../../lib/seo";
 
 export function getStaticPaths() {
     return [{ params: { lang: "es" } }, { params: { lang: "en" } }];
@@ -11,12 +12,9 @@ const lang = getLangFromUrl(Astro.url);
 const desc = lang === "es"
             ? "Artículos técnicos sobre DevOps, SRE, Kubernetes, Terraform, AWS, GCP, CI/CD y GitHub Actions: tutoriales y lecciones en producción."
             : "Technical articles on DevOps, SRE, Kubernetes, Terraform, AWS, GCP, CI/CD pipelines, and GitHub Actions.";
-const titleSuffix = lang === "es"
-            ? "Blog | Daryl Mendoza · DevOps / SRE"
-            : "Blog | Daryl Mendoza · DevOps / SRE";
 ---
 
-<Layout title={titleSuffix} description={desc}>
+<Layout title={sectionTitle("Blog")} description={desc}>
     <main>
         <PageBlog />
     </main>

@@ -5,7 +5,8 @@ This is my professional portfolio, built with **Astro 5.0** and designed to show
 ## 🚀 Key Features
 
 - **🌎 Native Bilingual Support**: Implemented using Astro's official i18n system, supporting English and Spanish with automatic browser language detection.
-- **📊 GitHub Integration**: Real-time fetching of profile metrics (repositories, followers, gists) via the GitHub API.
+- **📊 GitHub Integration**: Real-time fetching of the public repository count via the GitHub API.
+- **📡 RSS**: Spanish feed at `/rss.xml` and English feed at `/en/rss.xml`.
 - **📝 Technical Blog**: Content system managed through Astro `Content Collections` to share articles about DevOps and infrastructure.
 - **✨ Bento portfolio**: Light gray canvas, rounded cards, violet and lime accents, with Space Grotesk headings and Inter body text.
 - **⚡ Peak Performance**: Static Site Generation (SSG) for instant load times and SEO optimization.

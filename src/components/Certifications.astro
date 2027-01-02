@@ -12,7 +12,19 @@ const t = useTranslations(lang);
         certifications.map((cert) => (
             <div class="row">
                 <span class="m">{cert.short}</span>
-                {cert.name}
+                {
+                    cert.verifyUrl ? (
+                        <a
+                            href={cert.verifyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {cert.name}
+                        </a>
+                    ) : (
+                        <span>{cert.name}</span>
+                    )
+                }
             </div>
         ))
     }
@@ -39,8 +51,9 @@ const t = useTranslations(lang);
     }
 
     .m {
-        width: 36px;
+        min-width: 36px;
         height: 36px;
+        padding: 0 8px;
         border-radius: 10px;
         background: var(--lime);
         color: #11131a;
@@ -48,8 +61,15 @@ const t = useTranslations(lang);
         align-items: center;
         justify-content: center;
         font-weight: 700;
-        font-size: 13px;
+        font-size: 11px;
+        letter-spacing: 0.02em;
         flex: 0 0 auto;
+    }
+
+    .row a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 2px;
     }
 
     @media (max-width: 960px) {

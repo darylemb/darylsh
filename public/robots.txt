@@ -2,3 +2,7 @@ User-agent: *
 Allow: /
 
 Sitemap: https://daryl.sh/sitemap-index.xml
+
+# RSS
+# https://daryl.sh/rss.xml
+# https://daryl.sh/en/rss.xml

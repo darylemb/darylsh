@@ -6,7 +6,7 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
 
-<Layout title={`${t("404.title")} | Daryl`}>
+<Layout title={`${t("404.title")} · Daryl Mendoza`}>
     <main class="container">
         <div class="card box">
             <h1>404</h1>
@@ -62,7 +62,7 @@ const t = useTranslations(lang);
         back.setAttribute("href", `/${lang}/`);
     }
     if (skip) skip.textContent = t.skip;
-    document.title = `${t.title} | Daryl`;
+    document.title = `${t.title} · Daryl Mendoza`;
 
     const brand = document.querySelector<HTMLAnchorElement>("a.brand");
     if (brand) brand.href = `/${lang}/`;

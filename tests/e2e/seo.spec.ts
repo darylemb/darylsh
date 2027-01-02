@@ -20,6 +20,8 @@ const SEO_PAGES = [
     { lang: 'en', path: '/en/resume/' },
     { lang: 'es', path: '/es/projects/k8s-management/' },
     { lang: 'en', path: '/en/projects/k8s-management/' },
+    { lang: 'es', path: '/es/how-it-works/' },
+    { lang: 'en', path: '/en/how-it-works/' },
 ];
 
 for (const { lang, path } of SEO_PAGES) {
@@ -51,6 +53,13 @@ for (const { lang, path } of SEO_PAGES) {
             await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(1);
             await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
             await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
+        });
+
+        test('exposes a bilingual RSS alternate', async ({ page }) => {
+            await page.goto(path);
+            await expect(
+                page.locator('link[rel="alternate"][type="application/rss+xml"]'),
+            ).toHaveAttribute('href', lang === 'es' ? '/rss.xml' : '/en/rss.xml');
         });
 
         test('has exactly one H1', async ({ page }) => {

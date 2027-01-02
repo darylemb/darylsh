@@ -53,29 +53,26 @@ const t = useTranslations(lang);
         <h3>{t("infra.services")}</h3>
         <p>{t("infra.services_note")}</p>
     </div>
-    <ul>
-        {
-            infraServices.map((service) => (
-                <li>
-                    <a
-                        href={service.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
+    <details class="svc-list">
+        <summary>{t("infra.services_toggle")}</summary>
+        <ul>
+            {
+                infraServices.map((service) => (
+                    <li>
                         <span class="host">{service.host}</span>
-                        <span class="desc"
-                            >{
+                        <span class="desc">
+                            {
                                 lang === "es"
                                     ? service.description.es
                                     : service.description.en
-                            }</span
-                        >
+                            }
+                        </span>
                         <span class="lock">{t("infra.protected")}</span>
-                    </a>
-                </li>
-            ))
-        }
-    </ul>
+                    </li>
+                ))
+            }
+        </ul>
+    </details>
 </section>
 
 <section class="card iac">
@@ -197,21 +194,33 @@ const t = useTranslations(lang);
         font-size: 13px;
     }
 
+    .svc-list {
+        border-top: 1px solid var(--line);
+    }
+
+    .svc-list summary {
+        cursor: pointer;
+        padding: 14px 28px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .svc-list summary:focus-visible {
+        outline: 2px solid var(--violet);
+        outline-offset: -2px;
+    }
+
     .services ul {
         list-style: none;
     }
 
-    .services a {
+    .services li {
         display: grid;
         grid-template-columns: minmax(140px, 1.1fr) 1.4fr auto;
         gap: 12px;
         align-items: center;
         padding: 12px 28px;
         border-top: 1px solid var(--line);
-    }
-
-    .services a:hover {
-        background: var(--bg-primary);
     }
 
     .host {
@@ -285,12 +294,13 @@ const t = useTranslations(lang);
         }
 
         .svc-head,
-        .services a {
+        .svc-list summary,
+        .services li {
             padding-left: 20px;
             padding-right: 20px;
         }
 
-        .services a {
+        .services li {
             grid-template-columns: 1fr;
             gap: 4px;
         }

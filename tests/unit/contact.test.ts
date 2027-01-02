@@ -57,6 +57,27 @@ describe('contact validation', () => {
 });
 
 describe('contact handler', () => {
+    it('reports configured=false on GET without exposing secrets', async () => {
+        const request = new Request('https://daryl.sh/api/contact', {
+            method: 'GET',
+        });
+        const response = await handleContactRequest(request, {});
+        expect(response.status).toBe(200);
+        await expect(response.json()).resolves.toEqual({ configured: false });
+    });
+
+    it('accepts HEAD for the configuration probe', async () => {
+        const request = new Request('https://daryl.sh/api/contact', {
+            method: 'HEAD',
+        });
+        const response = await handleContactRequest(request, {
+            RESEND_API_KEY: 'rk_test',
+            CONTACT_TO: 'inbox@example.com',
+        });
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe('');
+    });
+
     it('returns 503 when the form is not configured', async () => {
         const request = new Request('https://daryl.sh/api/contact', {
             method: 'POST',

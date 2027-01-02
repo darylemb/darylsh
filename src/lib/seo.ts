@@ -36,6 +36,7 @@ export const SITE = {
     "Terraform",
     "AWS",
     "GCP",
+    "Azure",
     "CI/CD",
     "GitHub Actions",
     "Cloudflare",
@@ -44,6 +45,18 @@ export const SITE = {
     "Linux",
   ] as string[],
 } as const;
+
+/** Home document title, localized. */
+export function homeTitle(lang: Lang): string {
+  return lang === "es"
+    ? "Daryl Mendoza · Ingeniero DevOps multicloud"
+    : "Daryl Mendoza · Multicloud DevOps Engineer";
+}
+
+/** Inner-page document title in the form «Sección · Daryl Mendoza». */
+export function sectionTitle(section: string): string {
+  return `${section} · ${SITE.name}`;
+}
 
 export type Lang = "es" | "en";
 export type PageType = "website" | "article" | "profile";
@@ -234,6 +247,9 @@ export function buildJsonLd(
       if (cert.date) {
         credential.dateCreated = cert.date;
       }
+      if (cert.verifyUrl) {
+        credential.url = cert.verifyUrl;
+      }
       return credential;
     }),
   });
@@ -253,13 +269,14 @@ export function buildJsonLd(
   const cleanedPath = ctx.path.split("?")[0].split("#")[0];
   const segments = cleanedPath.split("/").filter(Boolean);
   if (segments.length >= 2) {
+    const lang = ctx.lang;
     const itemList = segments.map((segment, index) => {
       const href =
         `${SITE.siteUrl}/${segments.slice(0, index + 1).join("/")}/`;
       return {
         "@type": "ListItem",
         position: index + 1,
-        name: humanizeSegment(segment),
+        name: breadcrumbName(segment, lang, index === 0),
         item: href,
       };
     });
@@ -291,6 +308,45 @@ export function buildJsonLd(
     "@context": "https://schema.org",
     "@graph": graph,
   };
+}
+
+const BREADCRUMB_LABELS: Record<Lang, Record<string, string>> = {
+  es: {
+    es: "Inicio",
+    en: "Inicio",
+    blog: "Blog",
+    resume: "CV",
+    projects: "Proyectos",
+    about: "Sobre mí",
+    contact: "Contacto",
+    tags: "Tags",
+    "how-it-works": "Cómo funciona",
+    construction: "En construcción",
+  },
+  en: {
+    es: "Home",
+    en: "Home",
+    blog: "Blog",
+    resume: "Resume",
+    projects: "Projects",
+    about: "About",
+    contact: "Contact",
+    tags: "Tags",
+    "how-it-works": "How it works",
+    construction: "Under construction",
+  },
+};
+
+/** Localized breadcrumb label for a path segment. */
+export function breadcrumbName(
+  segment: string,
+  lang: Lang,
+  isFirst = false,
+): string {
+  if (isFirst && (segment === "es" || segment === "en")) {
+    return BREADCRUMB_LABELS[lang][segment];
+  }
+  return BREADCRUMB_LABELS[lang][segment] ?? humanizeSegment(segment);
 }
 
 /** Convert URL segment like "k8s-management" to a human label. */

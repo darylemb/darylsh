@@ -127,19 +127,18 @@ describe("buildJsonLd", () => {
     expect(person.url).toBe(SITE.siteUrl);
     expect(person.image).toBe("https://daryl.sh/og/avatar.jpg");
     expect(person.knowsAbout as string[]).toEqual(expect.arrayContaining([...SITE.knowsAbout]));
+    expect(person.knowsAbout as string[]).toContain("Azure");
     expect(person.sameAs).toEqual(expect.arrayContaining([SITE.github, SITE.linkedin]));
     const credentials = person.hasCredential as Array<Record<string, unknown>>;
     expect(credentials).toHaveLength(4);
-    expect(credentials.map((item) => item.name)).toEqual(
-      expect.arrayContaining([
-        "CNCF: Certified Kubernetes Administrator",
-        "HashiCorp Certified: Terraform Associate",
-        "Google Cloud: Associate Cloud Engineer",
-        "Google Cloud: Professional Cloud DevOps Engineer",
-      ]),
-    );
+    expect(credentials.map((item) => item.name)).toEqual([
+      "Google Cloud Professional Cloud DevOps Engineer",
+      "Google Cloud Associate Cloud Engineer",
+      "CNCF: Certified Kubernetes Administrator",
+      "HashiCorp Certified: Terraform Associate",
+    ]);
     const pcdoe = credentials.find(
-      (item) => item.name === "Google Cloud: Professional Cloud DevOps Engineer",
+      (item) => item.name === "Google Cloud Professional Cloud DevOps Engineer",
     );
     expect(pcdoe?.dateCreated).toBe("2026-12-28");
     expect(pcdoe).not.toHaveProperty("identifier");
@@ -163,9 +162,32 @@ describe("buildJsonLd", () => {
     const items = (bc!.itemListElement as Array<Record<string, unknown>>);
     expect(items.length).toBeGreaterThanOrEqual(3);
     expect(items[0].position).toBe(1);
+    expect(items[0].name).toBe("Inicio");
+    expect(items[1].name).toBe("Proyectos");
     expect(items[items.length - 1].item).toBe(
       "https://daryl.sh/es/projects/k8s-management/",
     );
+  });
+
+  it("localizes blog and resume breadcrumbs", () => {
+    const blog = buildJsonLd({ ...baseCtx, path: "/es/blog/" }, {}) as {
+      "@graph": Array<Record<string, unknown>>;
+    };
+    const blogItems = (
+      blog["@graph"].find((n) => n["@type"] === "BreadcrumbList")!
+        .itemListElement as Array<Record<string, unknown>>
+    );
+    expect(blogItems.map((item) => item.name)).toEqual(["Inicio", "Blog"]);
+
+    const resume = buildJsonLd(
+      { ...baseCtx, path: "/en/resume/", lang: "en" },
+      {},
+    ) as { "@graph": Array<Record<string, unknown>> };
+    const resumeItems = (
+      resume["@graph"].find((n) => n["@type"] === "BreadcrumbList")!
+        .itemListElement as Array<Record<string, unknown>>
+    );
+    expect(resumeItems.map((item) => item.name)).toEqual(["Home", "Resume"]);
   });
 
   it("omits BreadcrumbList for shallow paths", () => {

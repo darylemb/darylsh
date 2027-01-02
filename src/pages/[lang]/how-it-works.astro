@@ -1,0 +1,212 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getLangFromUrl, useTranslations } from "../../i18n/utils";
+import { getBuildInfo } from "../../lib/build-info";
+import { sectionTitle, type Lang } from "../../lib/seo";
+
+export function getStaticPaths() {
+    return [{ params: { lang: "es" } }, { params: { lang: "en" } }];
+}
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+const build = getBuildInfo();
+const section = lang === "es" ? "Cómo funciona" : "How it works";
+---
+
+<Layout title={sectionTitle(section)} description={t("how.description")}>
+    <main class="how container">
+        <p class="lbl">{t("how.kicker")}</p>
+        <h1>{t("how.title")}</h1>
+        <p class="lead">{t("how.lead")}</p>
+
+        <section class="card diagram-card" aria-labelledby="how-diagram-title">
+            <h2 id="how-diagram-title">{t("how.diagram")}</h2>
+            <ol class="flow">
+                <li>
+                    <b>{t("how.node_gh")}</b>
+                    <span>{t("how.node_gh_meta")}</span>
+                </li>
+                <li>
+                    <b>{t("how.node_ci")}</b>
+                    <span>{t("how.node_ci_meta")}</span>
+                </li>
+                <li>
+                    <b>{t("how.node_pages")}</b>
+                    <span>{t("how.node_pages_meta")}</span>
+                </li>
+            </ol>
+            <ol class="flow side">
+                <li>
+                    <b>{t("how.node_fn")}</b>
+                    <span>{t("how.node_fn_meta")}</span>
+                </li>
+                <li>
+                    <b>{t("how.node_resend")}</b>
+                    <span>{t("how.node_resend_meta")}</span>
+                </li>
+                <li>
+                    <b>{t("how.node_analytics")}</b>
+                    <span>{t("how.node_analytics_meta")}</span>
+                </li>
+            </ol>
+            <svg
+                class="diagram"
+                viewBox="0 0 760 220"
+                role="img"
+                aria-labelledby="how-svg-title"
+            >
+                <title id="how-svg-title">{t("how.diagram")}</title>
+                <defs>
+                    <marker
+                        id="arrow"
+                        markerWidth="8"
+                        markerHeight="8"
+                        refX="6"
+                        refY="4"
+                        orient="auto"
+                    >
+                        <path d="M0,0 L8,4 L0,8 Z" fill="currentColor"></path>
+                    </marker>
+                </defs>
+                <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="16" y="28" width="140" height="56" rx="12"></rect>
+                    <rect x="196" y="28" width="160" height="56" rx="12"></rect>
+                    <rect x="396" y="28" width="160" height="56" rx="12"></rect>
+                    <rect x="196" y="136" width="160" height="56" rx="12"></rect>
+                    <rect x="396" y="136" width="140" height="56" rx="12"></rect>
+                    <rect x="556" y="136" width="188" height="56" rx="12"></rect>
+                    <path d="M156 56 H196" marker-end="url(#arrow)"></path>
+                    <path d="M356 56 H396" marker-end="url(#arrow)"></path>
+                    <path d="M476 84 V136" marker-end="url(#arrow)"></path>
+                    <path d="M356 164 H396" marker-end="url(#arrow)"></path>
+                    <path d="M556 56 H650 V136" marker-end="url(#arrow)"></path>
+                </g>
+                <g
+                    fill="currentColor"
+                    font-size="12"
+                    font-family="inherit"
+                    text-anchor="middle"
+                >
+                    <text x="86" y="60">{t("how.node_gh")}</text>
+                    <text x="276" y="60">{t("how.node_ci")}</text>
+                    <text x="476" y="60">{t("how.node_pages")}</text>
+                    <text x="276" y="168">{t("how.node_fn")}</text>
+                    <text x="466" y="168">{t("how.node_resend")}</text>
+                    <text x="650" y="168">{t("how.node_analytics")}</text>
+                </g>
+            </svg>
+        </section>
+
+        <section class="card meta">
+            <p>
+                <span class="lbl">{t("how.commit")}</span>
+                {
+                    build.sha === "unknown" ? (
+                        <span>{t("how.unknown")}</span>
+                    ) : (
+                        <a
+                            href={build.commitUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <code>{build.shortSha}</code>
+                        </a>
+                    )
+                }
+            </p>
+            <p>
+                <span class="lbl">{t("how.branch")}</span>
+                <span>{build.branch}</span>
+            </p>
+            <p>
+                <a
+                    href={build.workflowUrl}
+                    target="_blank"
+                    rel="noopener noreferrer">{t("how.workflow")} ↗</a
+                >
+            </p>
+        </section>
+    </main>
+</Layout>
+
+<style>
+    .how {
+        padding: 28px 0 12px;
+        max-width: 860px;
+        margin: 0 auto;
+    }
+
+    h1 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin: 8px 0 16px;
+    }
+
+    .lead {
+        color: var(--muted);
+        line-height: 1.65;
+        margin-bottom: 24px;
+    }
+
+    .diagram-card,
+    .meta {
+        padding: 28px;
+        margin-bottom: 16px;
+    }
+
+    h2 {
+        font-size: 1.25rem;
+        margin-bottom: 16px;
+    }
+
+    .flow {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .flow li {
+        background: var(--bg-primary);
+        border-radius: 14px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .flow span {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .diagram {
+        width: 100%;
+        height: auto;
+        margin-top: 12px;
+        color: var(--ink);
+    }
+
+    .meta p {
+        display: flex;
+        gap: 12px;
+        align-items: baseline;
+        margin-bottom: 10px;
+    }
+
+    .meta a {
+        color: var(--violet);
+        font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+        .flow {
+            grid-template-columns: 1fr;
+        }
+
+        .diagram {
+            display: none;
+        }
+    }
+</style>

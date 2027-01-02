@@ -21,6 +21,7 @@ export default defineConfig({
                 if (path === '/' || path === '') return false;
                 if (path.includes('/construction')) return false;
                 if (path.includes('/404')) return false;
+                if (path.endsWith('/rss.xml') || path.endsWith('rss.xml')) return false;
                 return true;
             },
         }),

@@ -49,7 +49,7 @@ const prevProject = getPrevProject(project, allProjects);
 ---
 
 <Layout
-    title={`${project.data.title} | Daryl Mendoza`}
+    title={`${project.data.title} · Daryl Mendoza`}
     description={project.data.description}
     type="article"
     publishedTime={project.data.pubDate.toISOString()}
@@ -164,6 +164,10 @@ const prevProject = getPrevProject(project, allProjects);
                 </nav>
             )
         }
+
+        <p class="project-contact">
+            <a href={`/${lang}/contact/`}>{t("contact.project")} →</a>
+        </p>
     </main>
 </Layout>
 
@@ -355,6 +359,16 @@ const prevProject = getPrevProject(project, allProjects);
         font-size: 1.05rem;
         font-weight: 600;
         color: var(--accent-primary);
+    }
+
+    .project-contact {
+        margin-top: 2rem;
+        text-align: center;
+    }
+
+    .project-contact a {
+        color: var(--violet);
+        font-weight: 600;
     }
 
     @media (max-width: 640px) {

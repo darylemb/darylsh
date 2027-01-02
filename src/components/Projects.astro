@@ -17,6 +17,7 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 const Tag = standalone ? "h1" : "h2";
+const CardTitle = standalone ? "h2" : "h3";
 
 const allProjects = await getAllProjects(lang);
 const projects = featuredOnly
@@ -49,7 +50,7 @@ const projects = featuredOnly
                             ↗
                         </span>
                     </div>
-                    <h3>{project.data.title}</h3>
+                    <CardTitle>{project.data.title}</CardTitle>
                     <p>{project.data.description}</p>
                     <div class="chips">
                         {project.data.tags.map((tag) => (
@@ -83,7 +84,7 @@ const projects = featuredOnly
                                 ↗
                             </span>
                         </div>
-                        <h3>{project.data.title}</h3>
+                        <CardTitle>{project.data.title}</CardTitle>
                         <p>{project.data.description}</p>
                         <div class="chips">
                             {project.data.tags.map((tag) => (
@@ -178,6 +179,7 @@ const projects = featuredOnly
         font-size: 18px;
     }
 
+    .proj h2,
     .proj h3 {
         font-size: 26px;
         line-height: 1.15;

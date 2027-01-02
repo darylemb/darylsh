@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import PageResume from "../../components/PageResume.astro";
 import { getLangFromUrl } from "../../i18n/utils";
+import { sectionTitle } from "../../lib/seo";
 
 export function getStaticPaths() {
     return [{ params: { lang: "es" } }, { params: { lang: "en" } }];
@@ -11,9 +12,9 @@ const lang = getLangFromUrl(Astro.url);
 const desc = lang === "es"
             ? "Resumen profesional: DevOps/SRE con experiencia en AWS, GCP, Kubernetes, Terraform, CI/CD con GitHub Actions y cloud ops."
             : "Professional summary: DevOps/SRE engineer with hands-on experience in AWS, GCP, Kubernetes, Terraform, CI/CD, and GitHub Actions.";
-const titleSuffix = lang === "es" ? "Experiencia Técnica" : "Technical Resume";
+const section = lang === "es" ? "CV" : "Resume";
 ---
 
-<Layout title={titleSuffix} description={desc}>
+<Layout title={sectionTitle(section)} description={desc}>
     <PageResume />
 </Layout>

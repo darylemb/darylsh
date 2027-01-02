@@ -28,17 +28,25 @@ describe('certifications', () => {
     it('lists the four credentials, including Professional Cloud DevOps Engineer', () => {
         expect(certifications).toHaveLength(4);
         expect(certifications.map((cert) => cert.name)).toEqual([
+            'Google Cloud Professional Cloud DevOps Engineer',
+            'Google Cloud Associate Cloud Engineer',
             'CNCF: Certified Kubernetes Administrator',
             'HashiCorp Certified: Terraform Associate',
-            'Google Cloud: Associate Cloud Engineer',
-            'Google Cloud: Professional Cloud DevOps Engineer',
         ]);
-        expect(certifications[3]).toMatchObject({
-            short: 'GCP',
+        expect(certifications.map((cert) => cert.short)).toEqual([
+            'PCDOE',
+            'ACE',
+            'CKA',
+            'TF',
+        ]);
+        expect(certifications[0]).toMatchObject({
+            short: 'PCDOE',
             date: '2026-12-28',
+            verifyUrl: '',
         });
+        expect(certifications.every((cert) => !cert.verifyUrl)).toBe(true);
         expect(JSON.stringify(certifications)).not.toMatch(
-            /credential.?id|verify|credly/i,
+            /credential.?id|credly|https?:\/\//i,
         );
     });
 });
