@@ -143,6 +143,10 @@ describe("buildJsonLd", () => {
     expect(pcdoe?.dateCreated).toBe("2026-12-28");
     expect(pcdoe).not.toHaveProperty("identifier");
     expect(pcdoe).not.toHaveProperty("url");
+    expect(person).not.toHaveProperty("worksFor");
+    expect(JSON.stringify(person)).not.toMatch(
+      /Grid Dynamics|Globant|Grupo Salinas|IPCom/,
+    );
   });
 
   it("includes a WebSite schema with inLanguage", () => {

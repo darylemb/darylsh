@@ -1,114 +1,252 @@
 export type Lang = "es" | "en";
 
-export interface ExperienceItem {
-    role: string;
-    period: string;
-    summary: string;
-    highlights: string[];
+export interface ExperienceHighlight {
+    title: string;
+    body: string;
 }
 
-export function getExperience(lang: Lang): ExperienceItem[] {
-    if (lang === "en") {
-        return [
-            {
-                role: "DevOps Engineer",
-                period: "2022 — present",
-                summary:
-                    "Cloud infrastructure on GCP, AWS, and Azure. Design, operations, and migration of Kubernetes clusters (EKS, AKS, GKE).",
-                highlights: [
-                    "Managed cloud infrastructure (GCP, AWS, and Azure).",
-                    "Designed and operated Kubernetes clusters, including architecture and deployments.",
-                    "Troubleshot Kubernetes clusters (EKS, AKS, and GKE).",
-                    "Migrated Kubernetes clusters (on-premise to AKS, EKS to AKS, GKE to AKS, and similar paths).",
-                    "Planned and developed CI/CD processes with Jenkins, Azure DevOps, and related tooling.",
-                ],
-            },
-            {
-                role: "DevOps Engineer",
-                period: "Feb 2022 — Sep 2022",
-                summary:
-                    "Cloud architecture with Terraform and ARM. AKS and GKE deployments. Pipelines in Jenkins and Azure DevOps.",
-                highlights: [
-                    "Designed cloud architecture (Azure Resource Manager and Terraform).",
-                    "Deployed cloud infrastructure (AKS and GKE).",
-                    "Developed CI/CD pipelines in Jenkins and Azure DevOps.",
-                ],
-            },
-            {
-                role: "Jr DevOps Engineer",
-                period: "Aug 2021 — Feb 2022",
-                summary:
-                    "Automation tests with Selenium, Maven and Node artifacts, Jenkins data-migration pipelines, and API deployments across environments.",
-                highlights: [
-                    "Developed automation tests with Selenium.",
-                    "Built artifacts with Maven and Node.",
-                    "Developed data migration pipelines in Jenkins.",
-                    "Managed API deployments across development, staging, and production.",
-                ],
-            },
-            {
-                role: "Backend Developer / Middleware Engineer",
-                period: "May 2021 — Aug 2021",
-                summary:
-                    "Backend services migrated from SOAP to REST, Java web applications deployed to application servers, and API contracts designed in Swagger.",
-                highlights: [
-                    "Updated backend services from SOAP to REST.",
-                    "Deployed Java web applications to application servers.",
-                    "Designed API contracts in Swagger.",
-                ],
-            },
-        ];
-    }
+export interface SkillGroup {
+    id: string;
+    label: string;
+    items: string[];
+}
 
-    return [
+const highlights: Record<Lang, ExperienceHighlight[]> = {
+    es: [
         {
-            role: "DevOps Engineer",
-            period: "2022 — hoy",
-            summary:
-                "Infraestructura en GCP, AWS y Azure. Diseño, operación y migración de clusters de Kubernetes (EKS, AKS, GKE).",
-            highlights: [
-                "Gestión de infraestructura cloud (GCP, AWS y Azure).",
-                "Diseño y gestión de clusters de Kubernetes, arquitectura y despliegue.",
-                "Solución de problemas en clusters de Kubernetes (EKS, AKS y GKE).",
-                "Migración de clusters de Kubernetes (on-premise a AKS, EKS a AKS, GKE a AKS, etc.).",
-                "Planificación y desarrollo de procesos CI/CD con Jenkins, Azure DevOps y herramientas relacionadas.",
+            title: "Infraestructura multi-cloud",
+            body: "Diseño, despliegue y aprovisionamiento de infraestructura en GCP, AWS y Azure, y de entornos Linux Debian, con Terraform, CloudFormation y Azure Resource Manager.",
+        },
+        {
+            title: "Kubernetes en producción",
+            body: "Arquitectura, operación y migración de clusters GKE, EKS y AKS, con ajuste de rendimiento, optimización y autoscaling de nodos y cargas con Karpenter y KEDA.",
+        },
+        {
+            title: "CI/CD y GitOps",
+            body: "Diseño y operación de pipelines y flujos GitOps con Jenkins, Bitbucket, Azure DevOps, GitLab CI, GitHub Actions y Spinnaker, incluidos releases y migraciones entre entornos.",
+        },
+        {
+            title: "Observabilidad, secretos y calidad",
+            body: "Pipelines de observabilidad con Datadog, Prometheus, Grafana y ELK; gestión de secretos con HashiCorp Vault; quality gates con SonarQube y Veracode.",
+        },
+        {
+            title: "Redes, APIs y plataformas",
+            body: "Servidores web, reverse proxies, service mesh e ingress con Nginx, Apache, Istio, API Gateway y Apigee. Gestión de un API manager con cientos de APIs en arquitectura híbrida AWS-GCP, y despliegue entre desarrollo, staging y producción.",
+        },
+        {
+            title: "Automatización, datos e IA",
+            body: "Artefactos con Maven, Gradle y Node; migraciones de esquema con Liquibase; pruebas de automatización; contratos de API y migración de SOAP a REST. Soluciones con LLMs, skills agénticos, RAG y bases vectoriales.",
+        },
+    ],
+    en: [
+        {
+            title: "Multi-cloud infrastructure",
+            body: "Design, deploy, and provision infrastructure on GCP, AWS, and Azure, plus Linux Debian environments, using Terraform, CloudFormation, and Azure Resource Manager.",
+        },
+        {
+            title: "Production Kubernetes",
+            body: "Architect, operate, and migrate GKE, EKS, and AKS clusters, including performance tuning, optimization, and node and workload autoscaling with Karpenter and KEDA.",
+        },
+        {
+            title: "CI/CD and GitOps",
+            body: "Design and run pipelines and GitOps workflows with Jenkins, Bitbucket, Azure DevOps, GitLab CI, GitHub Actions, and Spinnaker, including releases and migrations across environments.",
+        },
+        {
+            title: "Observability, secrets, and quality",
+            body: "Observability pipelines with Datadog, Prometheus, Grafana, and ELK; secrets management with HashiCorp Vault; quality gates with SonarQube and Veracode.",
+        },
+        {
+            title: "Networking, APIs, and platforms",
+            body: "Web servers, reverse proxies, service mesh, and ingress with Nginx, Apache, Istio, API Gateway, and Apigee. Operate an API manager with hundreds of APIs on a hybrid AWS-GCP architecture, and deploy across development, staging, and production.",
+        },
+        {
+            title: "Automation, data, and AI",
+            body: "Build artifacts with Maven, Gradle, and Node; run schema migrations with Liquibase; write automation tests; design API contracts and migrate SOAP services to REST. Build solutions with LLMs, custom agentic skills, RAG, and vector databases.",
+        },
+    ],
+};
+
+const skills: Record<Lang, SkillGroup[]> = {
+    es: [
+        {
+            id: "cloud",
+            label: "Cloud e infraestructura",
+            items: [
+                "AWS",
+                "GCP",
+                "Azure",
+                "Linux (Debian/Ubuntu)",
+                "Nginx",
+                "Apache",
             ],
         },
         {
-            role: "DevOps Engineer",
-            period: "feb 2022 — sep 2022",
-            summary:
-                "Arquitectura cloud con Terraform y ARM. Despliegue de AKS y GKE. Pipelines en Jenkins y Azure DevOps.",
-            highlights: [
-                "Diseño de arquitectura cloud (Azure Resource Manager y Terraform).",
-                "Despliegue de infraestructura cloud (AKS y GKE).",
-                "Desarrollo de pipelines CI/CD en Jenkins y Azure DevOps.",
+            id: "iac",
+            label: "IaC y configuración",
+            items: ["Terraform", "CloudFormation", "Puppet", "Ansible"],
+        },
+        {
+            id: "containers",
+            label: "Contenedores y orquestación",
+            items: [
+                "Kubernetes (GKE, EKS, AKS)",
+                "Docker",
+                "Docker Compose",
+                "Karpenter",
+                "KEDA",
+                "Argo CD",
+                "Istio",
             ],
         },
         {
-            role: "Jr DevOps Engineer",
-            period: "ago 2021 — feb 2022",
-            summary:
-                "Pruebas de automatización con Selenium, artefactos con Maven y Node, pipelines de migración de datos en Jenkins y despliegues de API entre entornos.",
-            highlights: [
-                "Desarrollo de pruebas de automatización con Selenium.",
-                "Construcción de artefactos con Maven y Node.",
-                "Desarrollo de pipelines de migración de datos en Jenkins.",
-                "Gestión de despliegues de API en desarrollo, staging y producción.",
+            id: "cicd",
+            label: "CI/CD, build y seguridad",
+            items: [
+                "Jenkins",
+                "Bitbucket",
+                "Azure DevOps",
+                "GitLab CI",
+                "GitHub Actions",
+                "HashiCorp Vault",
+                "Spinnaker",
+                "Gradle",
+                "Maven",
+                "Liquibase",
+                "JFrog Artifactory",
+                "Nexus",
+                "SonarQube",
+                "Veracode",
             ],
         },
         {
-            role: "Backend Developer / Middleware Engineer",
-            period: "may 2021 — ago 2021",
-            summary:
-                "Servicios backend migrados de SOAP a REST, aplicaciones web Java desplegadas en servidores de aplicaciones y contratos de API diseñados en Swagger.",
-            highlights: [
-                "Actualización de servicios backend de SOAP a REST.",
-                "Despliegue de aplicaciones web Java en servidores de aplicaciones.",
-                "Diseño de contratos de API en Swagger.",
+            id: "observability",
+            label: "Observabilidad",
+            items: [
+                "Datadog",
+                "New Relic",
+                "Prometheus",
+                "Grafana",
+                "ELK Stack",
             ],
         },
-    ];
+        {
+            id: "ai",
+            label: "IA y tecnologías emergentes",
+            items: [
+                "LLMs (Gemini, Claude)",
+                "Skills agénticos",
+                "Arquitectura RAG",
+                "Bases vectoriales (ChromaDB)",
+            ],
+        },
+        {
+            id: "scripting",
+            label: "Lenguajes y scripting",
+            items: ["Python", "Bash", "Java", "Spring Boot"],
+        },
+        {
+            id: "communication",
+            label: "Idiomas",
+            items: [
+                "Español (nativo)",
+                "Inglés (competencia profesional)",
+            ],
+        },
+    ],
+    en: [
+        {
+            id: "cloud",
+            label: "Cloud and infrastructure",
+            items: [
+                "AWS",
+                "GCP",
+                "Azure",
+                "Linux (Debian/Ubuntu)",
+                "Nginx",
+                "Apache",
+            ],
+        },
+        {
+            id: "iac",
+            label: "IaC and configuration",
+            items: ["Terraform", "CloudFormation", "Puppet", "Ansible"],
+        },
+        {
+            id: "containers",
+            label: "Containers and orchestration",
+            items: [
+                "Kubernetes (GKE, EKS, AKS)",
+                "Docker",
+                "Docker Compose",
+                "Karpenter",
+                "KEDA",
+                "Argo CD",
+                "Istio",
+            ],
+        },
+        {
+            id: "cicd",
+            label: "CI/CD, build, and security",
+            items: [
+                "Jenkins",
+                "Bitbucket",
+                "Azure DevOps",
+                "GitLab CI",
+                "GitHub Actions",
+                "HashiCorp Vault",
+                "Spinnaker",
+                "Gradle",
+                "Maven",
+                "Liquibase",
+                "JFrog Artifactory",
+                "Nexus",
+                "SonarQube",
+                "Veracode",
+            ],
+        },
+        {
+            id: "observability",
+            label: "Observability",
+            items: [
+                "Datadog",
+                "New Relic",
+                "Prometheus",
+                "Grafana",
+                "ELK Stack",
+            ],
+        },
+        {
+            id: "ai",
+            label: "AI and emerging tech",
+            items: [
+                "LLMs (Gemini, Claude)",
+                "Custom agentic skills",
+                "RAG architecture",
+                "Vector DBs (ChromaDB)",
+            ],
+        },
+        {
+            id: "scripting",
+            label: "Languages and scripting",
+            items: ["Python", "Bash", "Java", "Spring Boot"],
+        },
+        {
+            id: "communication",
+            label: "Languages",
+            items: [
+                "Spanish (native)",
+                "English (professional working proficiency)",
+            ],
+        },
+    ],
+};
+
+export function getExperienceHighlights(lang: Lang): ExperienceHighlight[] {
+    return highlights[lang];
+}
+
+export function getSkillGroups(lang: Lang): SkillGroup[] {
+    return skills[lang];
 }
 
 export interface Certification {

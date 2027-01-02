@@ -1,18 +1,10 @@
 ---
 import { getLangFromUrl, useTranslations } from "../i18n/utils";
-import { certifications, getExperience } from "../lib/experience";
+import { certifications } from "../lib/experience";
+import ExperienceBoard from "./ExperienceBoard.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const experience = getExperience(lang);
-
-const skills = [
-    "AWS, GCP, Azure",
-    "Kubernetes, Docker, Terraform",
-    "Jenkins, Github Actions, Azure DevOps",
-    "Python, Java, Bash",
-    "Prometheus, Ansible, Argo CD",
-];
 ---
 
 <main class="container">
@@ -26,30 +18,9 @@ const skills = [
     </header>
 
     <div class="grid">
-        <section class="experience">
-            {
-                experience.map((exp) => (
-                    <article class="card exp-item">
-                        <span class="period">{exp.period}</span>
-                        <h2>{exp.role}</h2>
-                        <ul>
-                            {exp.highlights.map((h) => (
-                                <li>{h}</li>
-                            ))}
-                        </ul>
-                    </article>
-                ))
-            }
-        </section>
+        <ExperienceBoard />
 
         <aside>
-            <div class="card skill-box">
-                <h2>{t("resume.skills")}</h2>
-                <div class="tags">
-                    {skills.map((s) => <span class="chip">{s}</span>)}
-                </div>
-            </div>
-
             <div class="card skill-box">
                 <h2>{t("resume.certifications")}</h2>
                 <ul>
@@ -106,22 +77,22 @@ const skills = [
         display: grid;
         grid-template-columns: 2fr 1fr;
         gap: 20px;
+        align-items: start;
     }
 
-    .exp-item {
+    aside {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .skill-box {
         padding: 28px;
-        margin-bottom: 16px;
     }
 
-    .period {
-        color: var(--violet);
-        font-weight: 600;
-        font-size: 0.9rem;
-    }
-
-    h2 {
-        margin: 0.5rem 0 1.25rem;
-        font-size: 1.5rem;
+    .skill-box h2 {
+        font-size: 1.35rem;
+        margin-bottom: 1rem;
     }
 
     ul {
@@ -141,23 +112,6 @@ const skills = [
         position: absolute;
         left: 0;
         color: var(--violet);
-    }
-
-    aside {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-    }
-
-    .skill-box {
-        padding: 28px;
-    }
-
-    .tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-top: 1rem;
     }
 
     @media (max-width: 968px) {

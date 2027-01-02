@@ -1,0 +1,21 @@
+{
+    "name": "Daryl Mendoza",
+    "short_name": "daryl.sh",
+    "description": "Portafolio DevOps/SRE de Daryl Mendoza",
+    "start_url": "/es/",
+    "display": "standalone",
+    "background_color": "#0E1016",
+    "theme_color": "#6D4AFF",
+    "icons": [
+        {
+            "src": "/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

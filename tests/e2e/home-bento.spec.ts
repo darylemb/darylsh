@@ -46,6 +46,17 @@ for (const lang of ['es', 'en'] as const) {
             page.locator('a[href="https://github.com/darylemb/infra-oci-dmxyz"]'),
         ).toBeVisible();
 
+        await expect(
+            page.getByRole('heading', {
+                name: lang === 'es' ? 'Qué hago' : 'What I do',
+            }),
+        ).toBeVisible();
+        await expect(page.locator('.expc .highlights li')).toHaveCount(6);
+        await expect(page.locator('.expc')).toContainText(
+            lang === 'es' ? 'Kubernetes en producción' : 'Production Kubernetes',
+        );
+        await expect(page.locator('.expc .period, .expc .per')).toHaveCount(0);
+
         await expect(page.locator('.cert .row')).toHaveCount(4);
         await expect(page.locator('.cert')).toContainText(
             'Google Cloud Professional Cloud DevOps Engineer',
@@ -93,7 +104,9 @@ for (const lang of ['es', 'en'] as const) {
         );
     });
 
-    test(`${lang} public pages omit employer names`, async ({ page }) => {
+    test(`${lang} public pages omit employer names and experience periods`, async ({
+        page,
+    }) => {
         for (const path of [`/${lang}/`, `/${lang}/about/`, `/${lang}/resume/`]) {
             await page.goto(path);
             const body = await page.locator('body').innerText();
@@ -102,6 +115,21 @@ for (const lang of ['es', 'en'] as const) {
                     employer,
                 );
             }
+            expect(body).not.toMatch(/2022 —|2021 —|Feb 2022|may 2021/i);
+            await expect(page.locator('.period, .per')).toHaveCount(0);
         }
+    });
+
+    test(`${lang} JSON-LD does not expose employers`, async ({ page }) => {
+        await page.goto(`/${lang}/resume/`);
+        const jsonLd = await page
+            .locator('script[type="application/ld+json"]')
+            .textContent();
+        expect(jsonLd).toBeTruthy();
+        for (const employer of EMPLOYERS) {
+            expect(jsonLd).not.toContain(employer);
+        }
+        expect(jsonLd).not.toContain('worksFor');
+        expect(jsonLd).not.toContain('hasOccupation');
     });
 }
