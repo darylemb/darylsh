@@ -24,37 +24,10 @@ export const infraServices: InfraService[] = [
         description: { es: "Grafana · dashboards", en: "Grafana · dashboards" },
     },
     {
-        name: "prom",
-        host: "prom.daryl.sh",
-        href: "https://prom.daryl.sh",
-        description: { es: "Prometheus · métricas", en: "Prometheus · metrics" },
-    },
-    {
-        name: "uptime",
-        host: "uptime.daryl.sh",
-        href: "https://uptime.daryl.sh",
-        description: { es: "Uptime", en: "Uptime" },
-    },
-    {
-        name: "coolify",
-        host: "coolify.daryl.sh",
-        href: "https://coolify.daryl.sh",
-        description: { es: "Coolify · PaaS", en: "Coolify · PaaS" },
-    },
-    {
         name: "gitea",
         host: "gitea.daryl.sh",
         href: "https://gitea.daryl.sh",
         description: { es: "Gitea · repos propios", en: "Gitea · self-hosted repos" },
-    },
-    {
-        name: "chat",
-        host: "chat.daryl.sh",
-        href: "https://chat.daryl.sh",
-        description: {
-            es: "Open WebUI · chat con LLM local",
-            en: "Open WebUI · local LLM chat",
-        },
     },
     {
         name: "code",
@@ -64,12 +37,6 @@ export const infraServices: InfraService[] = [
             es: "code-server · VS Code en el navegador",
             en: "code-server · VS Code in the browser",
         },
-    },
-    {
-        name: "coffee-bot",
-        host: "coffee-bot.daryl.sh",
-        href: "https://coffee-bot.daryl.sh",
-        description: { es: "Coffee bot · WhatsApp", en: "Coffee bot · WhatsApp" },
     },
     {
         name: "actual",

@@ -24,16 +24,16 @@ test.describe('audit fixes', () => {
         expect(body).not.toMatch(/placeholder/i);
     });
 
-    test('resume lists four employer-free roles', async ({ page }) => {
+    test('resume lists employer-free experience highlights', async ({ page }) => {
         await page.goto('/es/resume/');
-        await expect(page.getByRole('heading', { name: 'Jr DevOps Engineer' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Qué hago' })).toBeVisible();
         await expect(
-            page.getByRole('heading', {
-                name: 'Backend Developer / Middleware Engineer',
-            }),
+            page.getByRole('heading', { name: 'Kubernetes en producción' }),
         ).toBeVisible();
+        await expect(page.locator('.period')).toHaveCount(0);
         const body = await page.locator('body').innerText();
         expect(body).not.toMatch(/Grid Dynamics|Globant|Grupo Salinas|IPCom/);
+        expect(body).not.toMatch(/2022 —|2021 —|hoy|present/i);
     });
 
     test('Spanish UI labels are translated', async ({ page }) => {
@@ -82,9 +82,24 @@ test.describe('audit fixes', () => {
         await expect(toggle).toBeFocused();
     });
 
-    test('favicon.ico is served', async ({ request }) => {
-        const response = await request.get('/favicon.ico');
-        expect(response.status()).toBe(200);
+    test('favicon assets are served', async ({ request }) => {
+        for (const path of [
+            '/favicon.ico',
+            '/favicon.svg',
+            '/favicon-16.png',
+            '/favicon-32.png',
+            '/apple-touch-icon.png',
+            '/icon-192.png',
+            '/icon-512.png',
+            '/site.webmanifest',
+        ]) {
+            const response = await request.get(path);
+            expect(response.status(), path).toBe(200);
+        }
+        const svg = await (await request.get('/favicon.svg')).text();
+        expect(svg).toContain('prefers-color-scheme');
+        expect(svg).toContain('#6D4AFF');
+        expect(svg).toContain('#C8F54E');
     });
 
     test('profile avatar is a local 400x400 JPEG', async ({ request }) => {

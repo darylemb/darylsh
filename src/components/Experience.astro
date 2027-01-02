@@ -1,26 +1,43 @@
 ---
 import { getLangFromUrl, useTranslations } from "../i18n/utils";
-import { getExperience } from "../lib/experience";
+import { getExperienceHighlights, getSkillGroups } from "../lib/experience";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const experience = getExperience(lang);
+const highlights = getExperienceHighlights(lang);
+const skillPreview = getSkillGroups(lang).filter((group) =>
+    ["cloud", "iac", "containers", "cicd"].includes(group.id),
+);
 ---
 
 <section class="card expc">
     <p class="lbl">{t("resume.title")}</p>
-    <h2>{t("resume.heading")}</h2>
-    <ol class="tl">
+    <h2>{t("experience.heading")}</h2>
+    <ul class="highlights">
         {
-            experience.map((job) => (
-                <li class="job">
-                    <p class="per">{job.period}</p>
-                    <h3>{job.role}</h3>
-                    <p>{job.summary}</p>
+            highlights.map((item) => (
+                <li>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
                 </li>
             ))
         }
-    </ol>
+    </ul>
+    <div class="skills">
+        <p class="lbl">{t("resume.skills")}</p>
+        {
+            skillPreview.map((group) => (
+                <div class="sgroup">
+                    <h3>{group.label}</h3>
+                    <div class="chips">
+                        {group.items.map((item) => (
+                            <span class="chip">{item}</span>
+                        ))}
+                    </div>
+                </div>
+            ))
+        }
+    </div>
     <a class="cv" href="/resume.pdf" download="Daryl_Mendoza_Resume.pdf"
         >{t("resume.download")} ↓</a
     >
@@ -37,59 +54,53 @@ const experience = getExperience(lang);
         margin-top: 8px;
     }
 
-    .tl {
-        position: relative;
-        margin-top: 18px;
-        padding-left: 26px;
+    .highlights {
         list-style: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 18px;
     }
 
-    .tl::before {
-        content: "";
-        position: absolute;
-        left: 6px;
-        top: 8px;
-        bottom: 8px;
-        width: 2px;
-        background: var(--line);
+    .highlights li {
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: var(--bg-primary);
+        border: 1px solid var(--line);
     }
 
-    .job {
-        position: relative;
-        padding-bottom: 22px;
+    .highlights h3 {
+        font-size: 16px;
+        margin-bottom: 6px;
     }
 
-    .job:last-child {
-        padding-bottom: 0;
-    }
-
-    .job::before {
-        content: "";
-        position: absolute;
-        left: -26px;
-        top: 6px;
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: var(--violet);
-        border: 3px solid var(--card);
-        box-shadow: 0 0 0 1px var(--violet);
-    }
-
-    .per {
+    .highlights p {
         font-size: 13px;
         color: var(--muted);
+        line-height: 1.5;
     }
 
-    h3 {
-        font-size: 20px;
-        margin: 4px 0 6px;
+    .skills {
+        margin-top: 22px;
     }
 
-    .job p:last-child {
-        font-size: 14px;
+    .sgroup {
+        margin-top: 12px;
+    }
+
+    .sgroup h3 {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-family: var(--font-body);
+        letter-spacing: 0;
         color: var(--muted);
-        line-height: 1.55;
+    }
+
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
     }
 
     .cv {
@@ -105,6 +116,10 @@ const experience = getExperience(lang);
     @media (max-width: 960px) {
         .expc {
             grid-column: span 12;
+        }
+
+        .highlights {
+            grid-template-columns: 1fr;
         }
     }
 </style>

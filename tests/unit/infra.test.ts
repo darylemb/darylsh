@@ -1,25 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { infraRepos, infraServices } from '../../src/lib/infra';
 
+const REMOVED = ['chat', 'prom', 'uptime', 'coolify', 'llm', 'coffee-bot'];
+
 describe('homelab services', () => {
-    it('lists the protected daryl.sh services and skips llm', () => {
+    it('lists only the remaining protected daryl.sh services', () => {
         const names = infraServices.map((service) => service.name);
-        expect(names).toEqual([
-            'argo',
-            'grafana',
-            'prom',
-            'uptime',
-            'coolify',
-            'gitea',
-            'chat',
-            'code',
-            'coffee-bot',
-            'actual',
-        ]);
-        expect(names).not.toContain('llm');
+        expect(names).toEqual(['argo', 'grafana', 'gitea', 'code', 'actual']);
+        for (const name of REMOVED) {
+            expect(names).not.toContain(name);
+        }
         for (const service of infraServices) {
             expect(service.href).toBe(`https://${service.name}.daryl.sh`);
         }
+        expect(JSON.stringify(infraServices)).not.toMatch(
+            /coffee-bot|Coffee bot|coolify|uptime|prom\.daryl|chat\.daryl|llm\.daryl/i,
+        );
     });
 
     it('points at the public infrastructure repositories', () => {
