@@ -8,7 +8,7 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-    <span>© {year} {t("footer.copy")}</span>
+    <span>© <span id="footer-year">{year}</span> {t("footer.copy")}</span>
     <span class="footer-links">
         <a href={SITE.github} target="_blank" rel="noopener noreferrer"
             >github.com/darylemb</a
@@ -19,9 +19,18 @@ const year = new Date().getFullYear();
         >
         ·
         <a href={`/${lang}/contact/`}>{t("footer.contact")}</a>
+        ·
+        <a href={`/${lang}/how-it-works/`}>{t("footer.how")}</a>
         · ES / EN
     </span>
 </footer>
+
+<script is:inline>
+    (function () {
+        const el = document.getElementById("footer-year");
+        if (el) el.textContent = String(new Date().getFullYear());
+    })();
+</script>
 
 <style>
     .site-footer {

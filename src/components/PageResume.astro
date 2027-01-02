@@ -53,7 +53,23 @@ const skills = [
             <div class="card skill-box">
                 <h2>{t("resume.certifications")}</h2>
                 <ul>
-                    {certifications.map((c) => <li>{c.name}</li>)}
+                    {
+                        certifications.map((c) => (
+                            <li>
+                                {c.verifyUrl ? (
+                                    <a
+                                        href={c.verifyUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        {c.name}
+                                    </a>
+                                ) : (
+                                    c.name
+                                )}
+                            </li>
+                        ))
+                    }
                 </ul>
             </div>
         </aside>

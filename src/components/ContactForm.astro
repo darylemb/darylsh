@@ -13,6 +13,9 @@ const t = useTranslations(lang);
     </div>
 
     <div class="glass form-container">
+        <p id="form-unconfigured" class="banner hidden" role="status">
+            {t("contact.unconfigured")}
+        </p>
         <form
             id="contact-form"
             method="post"
@@ -22,6 +25,7 @@ const t = useTranslations(lang);
             data-error={t("contact.error")}
             data-rate-limited={t("contact.rate_limited")}
             data-unavailable={t("contact.unavailable")}
+            data-unconfigured={t("contact.unconfigured")}
         >
             <div class="input-group">
                 <label for="name">{t("contact.name")}</label>
@@ -100,6 +104,38 @@ const t = useTranslations(lang);
     if (loadField) {
         loadField.value = String(Date.now());
     }
+
+    const banner = document.getElementById("form-unconfigured");
+
+    function disableForm() {
+        if (!form) return;
+        form.querySelectorAll("input, textarea, button").forEach((el) => {
+            (el as HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement).disabled =
+                true;
+        });
+        banner?.classList.remove("hidden");
+    }
+
+    async function checkContactStatus() {
+        try {
+            const response = await fetch("/api/contact", {
+                method: "GET",
+                headers: { Accept: "application/json" },
+            });
+            if (!response.ok) {
+                disableForm();
+                return;
+            }
+            const data = (await response.json().catch(() => ({}))) as {
+                configured?: boolean;
+            };
+            if (data.configured !== true) disableForm();
+        } catch {
+            disableForm();
+        }
+    }
+
+    checkContactStatus();
 
     function setStatus(message: string, kind: "ok" | "error" | "info") {
         if (!status) return;
@@ -259,6 +295,16 @@ const t = useTranslations(lang);
     .fallback a {
         color: var(--violet);
         font-weight: 600;
+    }
+
+    .banner {
+        margin-bottom: 1.5rem;
+        padding: 1rem 1.15rem;
+        border-radius: 0.85rem;
+        background: var(--violet-soft);
+        color: var(--ink);
+        font-size: 0.95rem;
+        line-height: 1.5;
     }
 
     .hp {

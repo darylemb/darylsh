@@ -15,9 +15,11 @@
     "lint": "eslint \"src/**/*.{js,ts,astro}\"",
     "lint:fix": "eslint \"src/**/*.{js,ts,astro}\" --fix",
     "typecheck": "astro check --minimumSeverity=error",
-    "audit": "npm audit --audit-level=high"
+    "audit": "npm audit --audit-level=high",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.0",
     "@fontsource-variable/inter": "^6.0.2",
     "@fontsource/space-grotesk": "^6.0.2",
@@ -26,6 +28,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.60.0",
     "@typescript-eslint/eslint-plugin": "^8.59.4",
     "@typescript-eslint/parser": "^8.59.4",

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Generate Open Graph images for daryl.sh portfolio.
 
-Produces 5 images:
+Produces:
   - public/og/es/home.png     1200x630   Spanish home preview
   - public/og/en/home.png     1200x630   English home preview
   - public/og/es/default.png  1200x630   Spanish fallback
   - public/og/en/default.png  1200x630   English fallback
-  - public/og/avatar.jpg      400x400    JSON-LD Person photo
+  - public/og/avatar.jpg      400x400    JSON-LD / OG source photo
+  - public/og/avatar-168.jpg  168x168    Profile card fallback (2x of 84px)
+  - public/og/avatar-168.webp 168x168    Profile card WebP
+  - public/og/avatar-168.avif 168x168    Profile card AVIF
 
 The avatar is Daryl's GitHub profile photo, hosted locally so the site
 CSP (`img-src 'self' data:`) can load it. Download the source with:
@@ -23,9 +26,16 @@ Usage: python3 scripts/gen-og-images.py
 """
 
 import os
+import shutil
+import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+try:
+    import pillow_avif  # noqa: F401
+except ImportError:
+    pillow_avif = None
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OG_DIR = REPO_ROOT / "public" / "og"
@@ -182,9 +192,24 @@ def make_og_image(
     # URL footer
     draw_footer(img, "daryl.sh")
 
-    img.save(out_path, "PNG", optimize=True)
+    img.save(out_path, "PNG", optimize=True, compress_level=9)
+    _compress_png(out_path)
     size_kb = os.path.getsize(out_path) / 1024
     print(f"  -> {out_path.relative_to(REPO_ROOT)} ({size_kb:.1f} KB)")
+
+
+def _compress_png(path: Path) -> None:
+    pngquant = shutil.which("pngquant")
+    if not pngquant:
+        return
+    quantized = path.with_suffix(".quant.png")
+    result = subprocess.run(
+        [pngquant, "--quality", "70-90", "--speed", "1", "--force", "--output", str(quantized), str(path)],
+        check=False,
+        capture_output=True,
+    )
+    if result.returncode == 0 and quantized.is_file():
+        quantized.replace(path)
 
 
 def make_avatar(out_path: Path) -> None:
@@ -197,6 +222,32 @@ def make_avatar(out_path: Path) -> None:
     print(f"  -> {out_path.relative_to(REPO_ROOT)} ({size_kb:.1f} KB)")
 
 
+def make_avatar_display(source: Path) -> None:
+    """Write 168x168 JPEG/WebP/AVIF variants for the 84px profile card."""
+    img = Image.open(source).convert("RGB").resize((168, 168), Image.Resampling.LANCZOS)
+    jpeg_path = OG_DIR / "avatar-168.jpg"
+    webp_path = OG_DIR / "avatar-168.webp"
+    avif_path = OG_DIR / "avatar-168.avif"
+    img.save(jpeg_path, "JPEG", quality=78, optimize=True, progressive=True)
+    img.save(webp_path, "WEBP", quality=72, method=6)
+    try:
+        img.save(avif_path, "AVIF", quality=55)
+    except Exception:
+        avifenc = shutil.which("avifenc")
+        if not avifenc:
+            raise
+        png_tmp = OG_DIR / "avatar-168.tmp.png"
+        img.save(png_tmp, "PNG")
+        subprocess.run(
+            [avifenc, "--min", "20", "--max", "32", str(png_tmp), str(avif_path)],
+            check=True,
+        )
+        png_tmp.unlink(missing_ok=True)
+    for path in (jpeg_path, webp_path, avif_path):
+        size_kb = os.path.getsize(path) / 1024
+        print(f"  -> {path.relative_to(REPO_ROOT)} ({size_kb:.1f} KB)")
+
+
 def main() -> None:
     OG_DIR.mkdir(parents=True, exist_ok=True)
     (OG_DIR / "es").mkdir(exist_ok=True)
@@ -206,19 +257,20 @@ def main() -> None:
 
     # Avatar first so OG cards can composite the real photo.
     make_avatar(AVATAR_PATH)
+    make_avatar_display(AVATAR_PATH)
 
     # ES home
     make_og_image(
         OG_DIR / "es" / "home.png",
         title="Daryl Mendoza",
-        subtitle="DevOps / SRE Engineer",
+        subtitle="Ingeniero DevOps multicloud",
         tagline="AWS . GCP . Kubernetes . Terraform . CI/CD . GitHub Actions",
     )
     # EN home
     make_og_image(
         OG_DIR / "en" / "home.png",
         title="Daryl Mendoza",
-        subtitle="DevOps / SRE Engineer",
+        subtitle="Multicloud DevOps Engineer",
         tagline="AWS . GCP . Kubernetes . Terraform . CI/CD . GitHub Actions",
         accent_color=ACCENT_VIOLET,
     )
@@ -227,14 +279,14 @@ def main() -> None:
     make_og_image(
         OG_DIR / "es" / "default.png",
         title="Daryl Mendoza",
-        subtitle="Portfolio",
-        tagline="DevOps / SRE Engineer en CDMX",
+        subtitle="Portafolio",
+        tagline="Ingeniero DevOps / SRE en CDMX",
     )
     # EN default
     make_og_image(
         OG_DIR / "en" / "default.png",
         title="Daryl Mendoza",
-        subtitle="Portfolio",
+        subtitle="Personal site",
         tagline="DevOps / SRE Engineer in Mexico City",
         accent_color=ACCENT_VIOLET,
     )

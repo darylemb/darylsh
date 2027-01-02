@@ -25,13 +25,18 @@ for (const lang of ['es', 'en'] as const) {
             }),
         ).toBeVisible();
 
+        const services = page.locator('details.svc-list');
+        await expect(services).toBeVisible();
+        await services.locator('summary').click();
         for (const name of SERVICES) {
-            const link = page.locator(`a[href="https://${name}.daryl.sh"]`);
-            await expect(link).toBeVisible();
-            await expect(link).toContainText(
-                lang === 'es' ? 'Requiere acceso' : 'Requires access',
-            );
+            await expect(services).toContainText(`${name}.daryl.sh`);
+            await expect(
+                page.locator(`a[href="https://${name}.daryl.sh"]`),
+            ).toHaveCount(0);
         }
+        await expect(services).toContainText(
+            lang === 'es' ? 'Requiere acceso' : 'Requires access',
+        );
 
         await expect(page.locator('a[href="https://llm.daryl.sh"]')).toHaveCount(0);
         await expect(
@@ -43,12 +48,19 @@ for (const lang of ['es', 'en'] as const) {
 
         await expect(page.locator('.cert .row')).toHaveCount(4);
         await expect(page.locator('.cert')).toContainText(
-            'Google Cloud: Professional Cloud DevOps Engineer',
+            'Google Cloud Professional Cloud DevOps Engineer',
         );
+        await expect(page.locator('.cert .m').first()).toHaveText('PCDOE');
+        await expect(page.locator('.cert .m').nth(1)).toHaveText('ACE');
         await expect(page.locator('.profile .chips')).toContainText('GCP PCDOE');
+        await expect(page.locator('#follower-count')).toHaveCount(0);
+        await expect(page.locator('#gists-count')).toHaveCount(0);
+        await expect(page.locator('#hero a[href="/resume.pdf"]')).toHaveText(
+            lang === 'es' ? 'Descargar CV' : 'Download CV',
+        );
 
         const avatar = page.locator('.profile img');
-        await expect(avatar).toHaveAttribute('src', '/og/avatar.jpg');
+        await expect(avatar).toHaveAttribute('src', '/og/avatar-168.jpg');
         await expect(avatar).toHaveAttribute('width', '84');
         await expect(avatar).toHaveAttribute('height', '84');
         await expect(avatar).toHaveAttribute(
@@ -76,8 +88,8 @@ for (const lang of ['es', 'en'] as const) {
             })
             .locator('li');
         await expect(items).toHaveCount(4);
-        await expect(items.last()).toHaveText(
-            'Google Cloud: Professional Cloud DevOps Engineer',
+        await expect(items.first()).toHaveText(
+            'Google Cloud Professional Cloud DevOps Engineer',
         );
     });
 

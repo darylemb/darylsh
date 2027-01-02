@@ -1,18 +1,19 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('audit fixes', () => {
-    test('contact form never shows a simulated success', async ({ page }) => {
+    test('contact form warns before typing when the backend is unavailable', async ({
+        page,
+    }) => {
         await page.goto('/es/contact/');
-        await page.fill('#name', 'Ada Lovelace');
-        await page.fill('#email', 'ada@example.com');
-        await page.fill('#message', 'Mensaje de prueba con longitud suficiente.');
-        await page.click('button[type="submit"]');
-        await expect(page.locator('#form-status')).toBeVisible();
-        await expect(page.locator('#form-status')).not.toContainText('Simulated');
-        await expect(page.locator('body')).not.toContainText('Simulated');
-        await expect(page.locator('#form-status')).toContainText(
-            /no está disponible|LinkedIn|GitHub|No se pudo/i,
+        await expect(page.locator('#form-unconfigured')).toBeVisible();
+        await expect(page.locator('#form-unconfigured')).toContainText(
+            /aún no está activo|LinkedIn|GitHub/i,
         );
+        await expect(page.locator('#name')).toBeDisabled();
+        await expect(page.locator('body')).not.toContainText('Simulated');
+        await expect(
+            page.locator('.fallback a[href="https://www.linkedin.com/in/darylemb"]'),
+        ).toBeVisible();
     });
 
     test('project pages hide TODO and pending links', async ({ page }) => {
@@ -49,6 +50,10 @@ test.describe('audit fixes', () => {
             page.locator('footer a[href="https://www.linkedin.com/in/darylemb"]'),
         ).toBeVisible();
         await expect(page.locator('footer a[href="/es/contact/"]')).toBeVisible();
+        await expect(page.locator('footer a[href="/es/how-it-works/"]')).toBeVisible();
+        await expect(page.locator('#footer-year')).toHaveText(
+            String(new Date().getFullYear()),
+        );
     });
 
     test('skip link is present', async ({ page }) => {

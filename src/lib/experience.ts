@@ -115,24 +115,30 @@ export interface Certification {
     short: string;
     name: string;
     date?: string;
+    /** Public verification URL. Leave empty until Daryl provides one. */
+    verifyUrl?: string;
 }
 
 export const certifications: Certification[] = [
     {
+        short: "PCDOE",
+        name: "Google Cloud Professional Cloud DevOps Engineer",
+        date: "2026-12-28",
+        verifyUrl: "",
+    },
+    {
+        short: "ACE",
+        name: "Google Cloud Associate Cloud Engineer",
+        verifyUrl: "",
+    },
+    {
         short: "CKA",
         name: "CNCF: Certified Kubernetes Administrator",
+        verifyUrl: "",
     },
     {
         short: "TF",
         name: "HashiCorp Certified: Terraform Associate",
-    },
-    {
-        short: "GCP",
-        name: "Google Cloud: Associate Cloud Engineer",
-    },
-    {
-        short: "GCP",
-        name: "Google Cloud: Professional Cloud DevOps Engineer",
-        date: "2026-12-28",
+        verifyUrl: "",
     },
 ];

@@ -28,8 +28,8 @@ const isNotFound =
     cleanPath.endsWith("/404.html");
 const {
     title = lang === "es"
-        ? "Daryl | Portfolio Personal"
-        : "Daryl | Personal Portfolio",
+        ? "Daryl Mendoza · Ingeniero DevOps multicloud"
+        : "Daryl Mendoza · Multicloud DevOps Engineer",
     description = lang === "es"
         ? "Portafolio de Daryl Mendoza, ingeniero DevOps/SRE en CDMX. AWS, GCP, Kubernetes, Terraform, CI/CD y GitHub Actions. Mis proyectos y experiencia."
         : "Daryl Mendoza's DevOps/SRE portfolio from Mexico City. AWS, GCP, Kubernetes, Terraform, CI/CD pipelines, and GitHub Actions expertise.",
@@ -73,6 +73,13 @@ const seo = buildSeoProps(seoProps, {
 
         <!-- Canonical: prevents duplicate-content penalty -->
         <link rel="canonical" href={seo.canonical} />
+
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title={lang === "es" ? "Blog de Daryl Mendoza" : "Daryl Mendoza blog"}
+            href={lang === "es" ? "/rss.xml" : "/en/rss.xml"}
+        />
 
         <!-- Anti-FOUC: apply theme before CSS parses to prevent flash.
              Reads localStorage, falls back to prefers-color-scheme. -->

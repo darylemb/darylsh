@@ -7,12 +7,16 @@ const t = useTranslations(lang);
 
 <aside class="card profile">
     <div class="ph">
-        <img
-            src="/og/avatar.jpg"
-            alt={lang === "es" ? "Foto de Daryl Mendoza" : "Photo of Daryl Mendoza"}
-            width="84"
-            height="84"
-        />
+        <picture>
+            <source srcset="/og/avatar-168.avif" type="image/avif" />
+            <source srcset="/og/avatar-168.webp" type="image/webp" />
+            <img
+                src="/og/avatar-168.jpg"
+                alt={lang === "es" ? "Foto de Daryl Mendoza" : "Photo of Daryl Mendoza"}
+                width="84"
+                height="84"
+            />
+        </picture>
         <div>
             <h2>Daryl Mendoza</h2>
             <p class="sub">github.com/darylemb</p>
@@ -21,23 +25,15 @@ const t = useTranslations(lang);
     <p class="lbl">{t("profile.currently")}</p>
     <p class="role">{t("profile.role")}</p>
     <div class="chips">
+        <span class="chip v">GCP PCDOE</span>
+        <span class="chip v">GCP ACE</span>
         <span class="chip v">CKA</span>
         <span class="chip v">Terraform Associate</span>
-        <span class="chip v">GCP ACE</span>
-        <span class="chip v">GCP PCDOE</span>
     </div>
     <div class="ghstats">
         <div>
             <b id="repo-count">--</b>
             <span>{t("profile.repos")}</span>
-        </div>
-        <div>
-            <b id="follower-count">--</b>
-            <span>{t("profile.followers")}</span>
-        </div>
-        <div>
-            <b id="gists-count">--</b>
-            <span>{t("profile.gists")}</span>
         </div>
     </div>
     <a
@@ -61,16 +57,8 @@ const t = useTranslations(lang);
             if (!response.ok) return;
             const data = await response.json();
             const repoEl = document.getElementById("repo-count");
-            const followerEl = document.getElementById("follower-count");
-            const gistsEl = document.getElementById("gists-count");
             if (repoEl && typeof data.public_repos === "number") {
                 repoEl.textContent = String(data.public_repos);
-            }
-            if (followerEl && typeof data.followers === "number") {
-                followerEl.textContent = String(data.followers);
-            }
-            if (gistsEl && typeof data.public_gists === "number") {
-                gistsEl.textContent = String(data.public_gists);
             }
         } catch {
             // Keep placeholders if GitHub is unreachable.
@@ -127,7 +115,7 @@ const t = useTranslations(lang);
 
     .ghstats {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: 1fr;
         gap: 10px;
         margin-top: auto;
     }

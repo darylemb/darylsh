@@ -84,13 +84,18 @@ export async function handleContactRequest(
     const now = deps.now ?? Date.now;
     const limiter = deps.limiter ?? defaultLimiter;
 
-    if (request.method === "GET") {
-        return json(
-            {
-                configured: isContactConfigured(env),
-            },
-            200,
-        );
+    if (request.method === "GET" || request.method === "HEAD") {
+        const body = { configured: isContactConfigured(env) };
+        if (request.method === "HEAD") {
+            return new Response(null, {
+                status: 200,
+                headers: {
+                    "Content-Type": "application/json; charset=utf-8",
+                    ...SECURITY_HEADERS,
+                },
+            });
+        }
+        return json(body, 200);
     }
 
     if (request.method !== "POST") {
